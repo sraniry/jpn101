@@ -101,10 +101,22 @@ function chipsHtml(d){
   const shown = (d.c || []).filter(c => chipName(c));
   if(!shown.length) return '';
   const known = srs();
-  return `<div class="kj-chips">` + shown.map(c => {
+  const chipsRow = shown.map(c => {
     const star = known[keyR(c)] || known[keyK(c)] ? ' is-known' : '';
     return `<button type="button" class="kj-chip${star}" data-rad="${escapeHtml(c)}"><span class="kj-chip-g">${escapeHtml(c)}</span><span class="kj-chip-n">${escapeHtml(chipName(c))}</span></button>`;
-  }).join('<span class="kj-plus">+</span>') + `</div><div class="kj-chip-story" id="kjChipStory"></div>`;
+  }).join('<span class="kj-plus">+</span>');
+  const stories = shown.map(c => {
+    const r = BY_R && BY_R.get(c);
+    const k = BY_K && BY_K.get(c);
+    const name = r ? r.name : (k ? k.fr : null);
+    const story = r ? r.story : (k ? k.st : null);
+    const meaning = r ? r.meaning : null;
+    if(!name) return '';
+    return `<li><b>${escapeHtml(c)} = ${escapeHtml(name)}</b>${meaning ? ` <em>(idée&nbsp;: ${escapeHtml(meaning)})</em>` : ''}${story ? `<br><span class="kj-comp-hint">${escapeHtml(story)}</span>` : ''}</li>`;
+  }).filter(Boolean).join('');
+  return `<div class="kj-chips">${chipsRow}</div>
+    ${stories ? `<ul class="kj-comp-list">${stories}</ul>` : ''}
+    <div class="kj-chip-story" id="kjChipStory"></div>`;
 }
 function wireChips(root){
   root.querySelectorAll('.kj-chip').forEach(b => b.addEventListener('click', e => {

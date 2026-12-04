@@ -127,6 +127,12 @@ export function renderToday(){
     <p>~${mins} minutes, dans l'ordre. La régularité bat l'intensité : mieux vaut un peu chaque jour que 3 h le dimanche.</p>
     <div class="today-track"><div class="today-track-fill" style="width:${(doneCount/total)*100}%"></div></div>
   </div>`;
+  const kanaP = Math.round((kana.done / Math.max(kana.total, 1)) * 100);
+  const kanjiP = Math.round((kj.learnedTotal / 2136) * 100);
+  html += `<div class="today-global-progress">
+    <div class="tgp-row"><span class="tgp-label">Kana</span><div class="tgp-track"><div class="tgp-fill" style="width:${kanaP}%"></div></div><span class="tgp-val">${kana.done}/${kana.total}</span></div>
+    <div class="tgp-row"><span class="tgp-label">Kanji</span><div class="tgp-track"><div class="tgp-fill tgp-kanji" style="width:${kanjiP}%"></div></div><span class="tgp-val">${kj.learnedTotal}/2136</span></div>
+  </div>`;
   const tip = tipOfTheDay();
   html += `<div class="tip-today"><span class="kj-slabel">💡 Astuce de prof du jour</span>${escapeHtml(tip.text)} <button type="button" class="kj-link" id="tipMore">Plus d'astuces</button></div><div class="today-steps">`;
 
