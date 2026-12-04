@@ -1,4 +1,4 @@
-const CACHE = 'nihongo-v52';
+const CACHE = 'nihongo-v53';
 const ASSETS = [
   './',
   './index.html',
