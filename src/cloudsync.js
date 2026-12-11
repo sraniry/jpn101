@@ -1,9 +1,9 @@
-// ---------- Synchronisation cloud (Firestore) — optionnelle, activée par un code personnel ----------
-// Design volontairement sans compte : un "code personnel" tapé une fois dans Mes phrases sert
-// de clé du document Firestore (collection "progress", doc = ce code). L'authentification anonyme
-// Firebase n'est là que pour satisfaire des règles de sécurité minimales (request.auth != null) —
-// la vraie protection reste le code lui-même : à traiter comme un mot de passe, ne pas le partager.
-// Tant qu'aucun code n'est renseigné, ce module ne fait strictement rien (aucun appel réseau).
+// ---------- Synchronisation cloud (Firestore) + Google Sign-In ----------
+// Deux modes, par ordre de priorité :
+//   1. Google Sign-In  → clé Firestore = "g:<uid>", session dans IndexedDB (robuste iOS)
+//   2. Code personnel  → clé Firestore = code tapé, stocké en localStorage (rétrocompat)
+// En cas de perte de localStorage (iOS efface le stockage des PWA non ouvertes 7+ jours),
+// le mode Google permet de récupérer les données d'un seul tap.
 
 import { phrases, meta, storageSet, nowTs, sanitizeState, adoptMerged, flushMeta } from './storage.js';
 import { mergePhrases, mergeMeta } from './merge.js';
@@ -19,14 +19,23 @@ const firebaseConfig = {
 
 const SYNC_CODE_KEY = 'syncCode-v1';
 const FIREBASE_APP_SDK = 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
-const FIRESTORE_SDK = 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
-const AUTH_SDK = 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
+const FIRESTORE_SDK   = 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+const AUTH_SDK        = 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
 
-let fb = null;        // { doc, getDoc, setDoc, serverTimestamp, db } une fois chargé
+let fb          = null;
+let fbAuth      = null;   // instance Firebase Auth
+let currentUser = null;   // utilisatrice connectée (Google ou anonyme)
 let fbReadyPromise = null;
-let pushTimer = null;
-let syncReady = false;   // tant que le premier pull n'est pas fini, aucun push (sinon un appareil en retard écrase le cloud)
-let fbLastError = null; // dernier message d'erreur Firebase, pour l'afficher à l'utilisatrice
+let pushTimer   = null;
+let syncReady   = false;
+let fbLastError = null;
+
+// ---------- clé du document Firestore ----------
+// Google en priorité (uid), sinon code personnel en localStorage.
+function getDocKey(){
+  if(currentUser && !currentUser.isAnonymous) return 'g:' + currentUser.uid;
+  return getSyncCode();
+}
 
 export function getSyncCode(){
   try { return (localStorage.getItem(SYNC_CODE_KEY) || '').trim(); } catch(e){ return ''; }
@@ -34,17 +43,53 @@ export function getSyncCode(){
 export function setSyncCode(code){
   try { localStorage.setItem(SYNC_CODE_KEY, (code||'').trim()); } catch(e){}
 }
-export function isSyncConfigured(){ return !!getSyncCode(); }
+export function isSyncConfigured(){ return !!getDocKey(); }
+export function getCurrentUser(){ return currentUser; }
+export function isGoogleUser(){ return !!(currentUser && !currentUser.isAnonymous); }
 
+// ---------- initialisation Firebase (une seule fois) ----------
 async function ensureFirebase(){
   if(fbReadyPromise) return fbReadyPromise;
   fbReadyPromise = (async () => {
     try {
-      const [{ initializeApp }, { getFirestore, doc, getDoc, setDoc, serverTimestamp, runTransaction }, { getAuth, signInAnonymously }] =
-        await Promise.all([ import(FIREBASE_APP_SDK), import(FIRESTORE_SDK), import(AUTH_SDK) ]);
+      const [
+        { initializeApp },
+        { getFirestore, doc, getDoc, setDoc, serverTimestamp, runTransaction },
+        { getAuth, onAuthStateChanged, signInAnonymously, GoogleAuthProvider,
+          signInWithPopup, signInWithRedirect, getRedirectResult, signOut }
+      ] = await Promise.all([
+        import(FIREBASE_APP_SDK),
+        import(FIRESTORE_SDK),
+        import(AUTH_SDK)
+      ]);
+
       const app = initializeApp(firebaseConfig);
       const auth = getAuth(app);
-      await signInAnonymously(auth);
+      fbAuth = { auth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut };
+
+      // Attend que Firebase restaure la session (IndexedDB) — max 4 s.
+      await new Promise(resolve => {
+        const timer = setTimeout(() => { resolve(); }, 4000);
+        const unsub = onAuthStateChanged(auth, user => {
+          currentUser = user;
+          clearTimeout(timer);
+          unsub();
+          resolve();
+        });
+      });
+
+      // Vérifie un résultat de redirect Google en attente (retour d'iOS Safari).
+      try {
+        const rr = await getRedirectResult(auth);
+        if(rr && rr.user) currentUser = rr.user;
+      } catch(e){ /* pas de résultat redirect */ }
+
+      // Si pas d'utilisatrice connue, connexion anonyme (pour les règles Firestore).
+      if(!currentUser) {
+        const cred = await signInAnonymously(auth);
+        currentUser = cred.user;
+      }
+
       const db = getFirestore(app);
       fb = { doc, getDoc, setDoc, serverTimestamp, runTransaction, db };
       return fb;
@@ -58,8 +103,41 @@ async function ensureFirebase(){
   return fbReadyPromise;
 }
 
-// Format v3 : tout l'état dans UNE chaîne JSON (0 entrée d'index Firestore, pas de limite des 40 000 index).
-// Lecture rétro-compatible avec l'ancien format { phrases, meta }.
+// ---------- Connexion Google ----------
+const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+export async function signInWithGoogle(){
+  const f = await ensureFirebase();
+  if(!f || !fbAuth) return { ok: false, error: 'Firebase non chargé' };
+  try {
+    setIndicator('syncing');
+    const { auth, GoogleAuthProvider, signInWithPopup, signInWithRedirect } = fbAuth;
+    const provider = new GoogleAuthProvider();
+    if(isIOS){
+      // iOS Safari bloque les popups : on utilise un redirect (retour géré dans ensureFirebase).
+      await signInWithRedirect(auth, provider);
+      return { ok: true, redirecting: true };  // la page va recharger
+    }
+    const result = await signInWithPopup(auth, provider);
+    currentUser = result.user;
+    syncReady = true;
+    const changed = await pullAndMerge();
+    updateSyncIndicator();
+    return { ok: true, email: currentUser.email, changed };
+  } catch(e) {
+    console.error('Google sign-in échoué :', e);
+    setIndicator('error', e && e.message);
+    return { ok: false, error: e && e.message };
+  }
+}
+
+// ---------- Déconnexion ----------
+export async function signOutGoogle(){
+  if(!fbAuth) return;
+  try { await fbAuth.signOut(fbAuth.auth); currentUser = null; updateSyncIndicator(); } catch(e){}
+}
+
+// ---------- Format Firestore ----------
 export function readRemote(d){
   d = d || {};
   if(typeof d.state === 'string'){
@@ -68,12 +146,9 @@ export function readRemote(d){
   return sanitizeState(d.phrases, d.meta);
 }
 export function packState(ph, me){ return { v: 3, state: JSON.stringify({ phrases: ph, meta: me }) }; }
-function docRef(f, code){ return f.doc(f.db, 'progress', code); }
+function docRef(f, key){ return f.doc(f.db, 'progress', key); }
 
-// ---------- Indicateur visuel (bloc "Mes phrases") ----------
-// detail : message d'erreur réel (Firebase/Firestore), affiché en title (survol) et dans
-// le texte sous le champ — sans lui, "⚠️ Erreur de synchronisation" ne dit jamais pourquoi,
-// impossible à diagnostiquer (navigation privée ? bloqueur de pub ? réseau ?).
+// ---------- Indicateur visuel ----------
 function setIndicator(state, detail){
   const el = document.getElementById('cloudSyncIndicator');
   if(!el) return;
@@ -81,7 +156,7 @@ function setIndicator(state, detail){
     unconfigured: ['⚠️ Pas encore configuré', 'cs-warn'],
     syncing:      ['🔄 Synchronisation…',      'cs-syncing'],
     synced:       ['☁️ Synchronisé',            'cs-ok'],
-    error:        ['⚠️ Erreur de synchronisation', 'cs-error'],
+    error:        ['⚠️ Erreur',                 'cs-error'],
   };
   const [label, cls] = map[state] || ['', ''];
   el.textContent = label;
@@ -90,25 +165,44 @@ function setIndicator(state, detail){
   const status = document.getElementById('syncCodeStatus');
   if(status && state === 'error'){
     status.textContent = detail
-      ? `⚠️ ${detail} — vérifie que tu n'es pas en navigation privée et qu'aucun bloqueur de pub ne filtre google/gstatic.`
-      : `⚠️ Erreur inconnue — vérifie ta connexion, la navigation privée, ou un bloqueur de pub qui filtrerait Google.`;
+      ? `⚠️ ${detail}`
+      : `⚠️ Vérifie ta connexion et qu'aucun bloqueur de pub ne filtre Google.`;
   }
 }
 export function updateSyncIndicator(){
-  setIndicator(isSyncConfigured() ? 'synced' : 'unconfigured');
+  const el = document.getElementById('cloudSyncIndicator');
+  if(!el) return;
+  if(isGoogleUser()){
+    el.textContent = `☁️ ${currentUser.email}`;
+    el.className = 'cloud-sync-indicator cs-ok';
+    el.title = 'Connecté avec Google — données sauvegardées';
+  } else {
+    setIndicator(isSyncConfigured() ? 'synced' : 'unconfigured');
+  }
+  // Boutons Google
+  const btnIn  = document.getElementById('googleSignInBtn');
+  const btnOut = document.getElementById('googleSignOutBtn');
+  const userRow = document.getElementById('googleUserRow');
+  if(isGoogleUser()){
+    if(btnIn)  btnIn.style.display  = 'none';
+    if(btnOut) btnOut.style.display = '';
+    if(userRow){ userRow.style.display = ''; userRow.textContent = `✅ Connecté : ${currentUser.email}`; }
+  } else {
+    if(btnIn)  btnIn.style.display  = '';
+    if(btnOut) btnOut.style.display = 'none';
+    if(userRow) userRow.style.display = 'none';
+  }
 }
 
-// ---------- Push (écriture en arrière-plan, jamais bloquant pour l'UI) ----------
+// ---------- Push ----------
 export async function pushToCloud(){
-  const code = getSyncCode();
-  if(!code) return;
+  const key = getDocKey();
+  if(!key) return;
   setIndicator('syncing');
   const f = await ensureFirebase();
   if(!f){ setIndicator('error', fbLastError); return; }
   try {
-    // Transaction : on relit le cloud, on fusionne, puis on écrit. Un appareil resté ouvert (ou en retard)
-    // ne peut donc plus écraser le travail fait ailleurs.
-    const ref = docRef(f, code);
+    const ref = docRef(f, key);
     await f.runTransaction(f.db, async t => {
       const snap = await t.get(ref);
       const r = snap.exists() ? readRemote(snap.data()) : { phrases: [], meta: {} };
@@ -119,66 +213,57 @@ export async function pushToCloud(){
       }));
     });
     setIndicator('synced');
+    updateSyncIndicator();
   } catch(e) {
     console.error('Push cloud échoué :', e);
     setIndicator('error', e && e.message);
   }
 }
 
-// Débounce : une sauvegarde locale déclenche un push groupé 1,5 s plus tard,
-// pour ne pas spammer Firestore si plusieurs cartes sont notées coup sur coup.
 export function schedulePush(){
   if(!isSyncConfigured() || !syncReady) return;
   clearTimeout(pushTimer);
   pushTimer = setTimeout(() => { pushToCloud(); }, 1500);
 }
 
-// ---------- Pull + FUSION au démarrage ----------
-// Avant : « la version la plus récente écrase tout » → un appareil neuf ou resté hors-ligne pouvait
-// effacer la progression des autres. Maintenant on FUSIONNE : rien n'est perdu.
-export { mergePhrases, mergeMeta };
+// ---------- Pull + fusion au démarrage ----------
 function isEmptyLocal(){
   return phrases.length === 0 && !Object.keys(meta.kanjiSrs || {}).length && !(meta.convDone || []).length && !meta.lastStudyDate;
 }
-
 async function persistLocal(){
   await storageSet('phrases-v2', JSON.stringify(phrases));
   await storageSet('meta-v2', JSON.stringify(meta));
 }
 
-// Relit le cloud et fusionne. Renvoie 'changed' (l'état local a bougé → re-rendre), 'ok' (rien à faire) ou false (échec).
 export async function pullAndMerge(){
-  const code = getSyncCode();
-  if(!code) return false;
+  const key = getDocKey();
+  if(!key) return false;
   setIndicator('syncing');
   const f = await ensureFirebase();
   if(!f){ setIndicator('error', fbLastError); return false; }
   try {
-    const snap = await f.getDoc(docRef(f, code));
+    const snap = await f.getDoc(docRef(f, key));
     const emptyBefore = isEmptyLocal();
     if(!snap.exists()){
-      if(!emptyBefore) await pushToCloud();   // jamais d'écrasement du cloud par un état vide
-      else setIndicator('synced');
+      if(!emptyBefore) await pushToCloud();
+      else { setIndicator('synced'); updateSyncIndicator(); }
       return 'ok';
     }
     const remote = readRemote(snap.data());
     if(emptyBefore){
-      // Appareil neuf : on adopte simplement le cloud, sans rien pousser.
       adoptMerged(remote.phrases || [], remote.meta || {});
       await persistLocal();
-      setIndicator('synced');
+      setIndicator('synced'); updateSyncIndicator();
       return 'changed';
     }
     const before = JSON.stringify({ p: phrases, m: meta });
     const mergedMeta = mergeMeta(meta, remote.meta);
     const mergedPhrases = mergePhrases(phrases, remote.phrases, mergedMeta.deleted);
-    // adoptMerged garde l'identité des objets : la file de révision en cours reste valide (plus de notes perdues).
     adoptMerged(mergedPhrases, mergedMeta);
     const changedLocal = JSON.stringify({ p: phrases, m: meta }) !== before;
     if(changedLocal) await persistLocal();
-    // Le cloud ne reçoit la fusion que si elle diffère de ce qu'il contient déjà (pas d'écriture inutile à chaque retour).
     const remoteNow = JSON.stringify({ p: remote.phrases, m: remote.meta });
-    if(JSON.stringify({ p: phrases, m: meta }) !== remoteNow) await pushToCloud(); else setIndicator('synced');
+    if(JSON.stringify({ p: phrases, m: meta }) !== remoteNow) await pushToCloud(); else { setIndicator('synced'); updateSyncIndicator(); }
     return changedLocal ? 'changed' : 'ok';
   } catch(e) {
     console.error('Pull cloud échoué :', e);
@@ -187,42 +272,69 @@ export async function pullAndMerge(){
   }
 }
 
-// Écoute les sauvegardes locales (émises par storage.js) pour déclencher un push —
-// enregistré une seule fois, ne fait rien tant qu'aucun code n'est configuré.
 window.addEventListener('nihongo:changed', schedulePush);
 
-// ---------- Câblage du champ "code personnel" dans Mes phrases ----------
+// ---------- Câblage UI ----------
 export function initCloudSyncUI(){
-  const input = document.getElementById('syncCodeInput');
-  const btn = document.getElementById('syncCodeSaveBtn');
-  const status = document.getElementById('syncCodeStatus');
-  if(!input || !btn) return;
-  input.value = getSyncCode();
   updateSyncIndicator();
-  btn.addEventListener('click', async () => {
-    const code = input.value.trim();
-    if(!code){ status.textContent = 'Entre un code non vide.'; return; }
-    setSyncCode(code);
-    status.textContent = 'Code enregistré — synchronisation en cours…';
+
+  // Google Sign-In
+  const btnIn  = document.getElementById('googleSignInBtn');
+  const btnOut = document.getElementById('googleSignOutBtn');
+  const status = document.getElementById('syncCodeStatus');
+  if(btnIn) btnIn.addEventListener('click', async () => {
+    btnIn.disabled = true;
+    const r = await signInWithGoogle();
+    btnIn.disabled = false;
+    if(r.ok && status) status.textContent = `Connecté ! Tes données sont synchronisées avec ton compte Google.`;
+    else if(!r.ok && status) status.textContent = r.error || 'Connexion impossible.';
     updateSyncIndicator();
-    await pullAndMerge();
-    status.textContent = 'Prêt. Tes appareils avec ce même code resteront synchronisés automatiquement.';
+    if(r.changed) window.dispatchEvent(new CustomEvent('nihongo:changed'));
   });
+  if(btnOut) btnOut.addEventListener('click', async () => {
+    await signOutGoogle();
+    if(status) status.textContent = 'Déconnecté.';
+    updateSyncIndicator();
+  });
+
+  // Code personnel (rétrocompat)
+  const input = document.getElementById('syncCodeInput');
+  const saveBtn = document.getElementById('syncCodeSaveBtn');
+  if(input && saveBtn){
+    input.value = getSyncCode();
+    saveBtn.addEventListener('click', async () => {
+      const code = input.value.trim();
+      if(!code){ if(status) status.textContent = 'Entre un code non vide.'; return; }
+      setSyncCode(code);
+      if(status) status.textContent = 'Code enregistré — synchronisation en cours…';
+      updateSyncIndicator();
+      await pullAndMerge();
+      if(status) status.textContent = 'Prêt. Tes appareils avec ce même code resteront synchronisés.';
+    });
+  }
 }
 
-// ---------- Appelé une fois au démarrage de l'app (après le chargement local) ----------
 export async function initCloudSync(){
   updateSyncIndicator();
-  if(!isSyncConfigured()){ syncReady = true; return false; }
-  // Le premier rendu part du local ; le résultat de la fusion déclenche un nouveau rendu (voir main.js).
+  if(!isSyncConfigured()){
+    // Tente quand même de charger Firebase pour détecter une session Google existante.
+    const f = await ensureFirebase();
+    if(f && isGoogleUser()){
+      syncReady = true;
+      const ok = await pullAndMerge();
+      return ok === 'changed';
+    }
+    syncReady = true;
+    return false;
+  }
   const ok = await pullAndMerge();
-  syncReady = ok !== false;   // jamais de push si on n'a pas pu lire le cloud
+  syncReady = ok !== false;
   return ok === 'changed';
 }
-// Retour sur l'appli (PWA restée ouverte des jours) : on relit le cloud avant tout nouvel envoi.
+
 document.addEventListener('visibilitychange', async () => {
   if(document.visibilityState !== 'visible' || !isSyncConfigured() || !syncReady) return;
   await flushMeta();
   const r = await pullAndMerge();
-  if(r === 'changed') window.dispatchEvent(new CustomEvent('nihongo:remote-merged'));   // main.js : re-rendre la vue courante
+  if(r === 'changed') window.dispatchEvent(new CustomEvent('nihongo:remote-merged'));
 });
