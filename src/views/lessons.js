@@ -55,13 +55,19 @@ function fixHtml(fix){
 }
 // Lecture des kanji les plus fréquents dans les questions, pour ne pas bloquer une débutante.
 const KANJI_RJ = { '駅': 'eki', '何': 'nan', '円': 'en', '時': 'ji', '分': 'fun', '人': 'hito', '水': 'mizu', '本': 'hon', '日': 'nichi', '月': 'tsuki', '店': 'mise', '学校': 'gakkou', '食': 'ta', '飲': 'no', '行': 'i', '来': 'ku', '見': 'mi', '買': 'ka', '高': 'taka', '安': 'yasu', '大': 'oo', '小': 'chii', '私': 'watashi', '先生': 'sensei', '今': 'ima', '百': 'hyaku', '千': 'sen', '万': 'man' };
-function qHtml(text){
-  // Pas de lecture injectée caractère par caractère : elle donnait des lectures fausses (水曜日, 昨日, 三本…).
-  return escapeHtml(text);
+const KANA_RE = /[ぁ-ゖァ-ヶー]+/g;
+function annotateKana(text){
+  return escapeHtml(text).replace(KANA_RE, kana => {
+    const r = kanaToRomaji(kana);
+    if(!r || r === kana) return kana;
+    return `${kana}<span class="rj-inline ls-auto-rj">${escapeHtml(r)}</span>`;
+  });
 }
+function qHtml(text){ return annotateKana(text); }
 const isKanaOnly = c => /^[ぁ-ゖァ-ヶー・、。？！ ]+$/.test(c);
 function choiceHtml(c){
-  return escapeHtml(c) + (isKanaOnly(c) ? `<span class="mn-ch-rj">${rj(kanaToRomaji(c))}</span>` : '');
+  if(isKanaOnly(c)) return escapeHtml(c) + `<span class="mn-ch-rj">${rj(kanaToRomaji(c))}</span>`;
+  return annotateKana(c);
 }
 
 function renderDrill(area, L){
