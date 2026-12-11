@@ -103,14 +103,25 @@
       </div>
 
       <div class="sync-box">
-        <h3>☁️ Synchronisation cloud automatique</h3>
-        <p>Tape un code personnel (invente-le, garde-le pour toi comme un mot de passe) sur chacun de tes appareils : ta progression restera automatiquement synchronisée entre eux, sans rien faire ensuite.</p>
-        <div class="sync-row">
-          <input type="text" id="syncCodeInput" placeholder="mon-code-secret" style="flex:1;min-width:160px;padding:9px 12px;border:1px solid var(--line);border-radius:8px;font-size:13px;background:var(--bg);color:var(--ink);">
-          <button id="syncCodeSaveBtn">Enregistrer</button>
+        <h3>☁️ Sauvegarde cloud — Google</h3>
+        <p>Connecte-toi avec Google pour sauvegarder ta progression automatiquement. Si ton iPhone efface les données de l'app, un seul tap suffit pour tout récupérer.</p>
+        <div class="sync-row" style="flex-wrap:wrap;gap:8px;">
+          <button id="googleSignInBtn" class="google-signin-btn">🔐 Se connecter avec Google</button>
+          <button id="googleSignOutBtn" style="display:none;font-size:13px;">Se déconnecter</button>
           <span id="cloudSyncIndicator" class="cloud-sync-indicator cs-warn">⚠️ Pas encore configuré</span>
         </div>
+        <div id="googleUserRow" style="display:none;font-size:13px;color:#3a7d44;margin-top:6px;font-weight:600;"></div>
         <p id="syncCodeStatus" style="margin-top:8px;font-size:12px;color:#9a9184;"></p>
+        <details style="margin-top:10px;">
+          <summary style="font-size:12.5px;color:#9a9184;cursor:pointer;">Option avancée : code personnel (ancien système)</summary>
+          <div style="margin-top:8px;">
+            <p style="font-size:12.5px;color:#9a9184;margin:0 0 6px;">Si tu préfères ne pas utiliser Google, entre un code secret partagé entre tes appareils.</p>
+            <div class="sync-row">
+              <input type="text" id="syncCodeInput" placeholder="mon-code-secret" style="flex:1;min-width:140px;padding:9px 12px;border:1px solid var(--line);border-radius:8px;font-size:13px;background:var(--bg);color:var(--ink);">
+              <button id="syncCodeSaveBtn">Enregistrer</button>
+            </div>
+          </div>
+        </details>
       </div>
 
       <div class="sync-box">
