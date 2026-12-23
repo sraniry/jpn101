@@ -216,3 +216,129 @@ nav.tabs button.active{ background:var(--indigo-deep); border-color:var(--indigo
 .kj-audio:active{ transform:scale(.92); }
 /* Barre de séance : plus épaisse, remplie en vert */
 .today-track{ height:12px; }
+
+/* ===== v3 : design partout (formes, couleurs, agencement) ===== */
+:root{
+  --sky:#E9F0FA; --blush:#FCEBE5; --mint:#E4F0E3; --sand:#F6EFE0;
+  --card-b:1.5px solid rgba(28,45,79,.10);
+  --lift-hover:0 3px 0 rgba(28,45,79,.10), 0 16px 30px -14px rgba(28,45,79,.30);
+}
+/* Typo : tout élément interactif hérite de la police (fini Arial) */
+button, input, select, textarea, summary{ font-family:inherit; }
+.view h2,.view h3,.view h4,.kana-table-title,.kj-h,.rg-head{ font-family:var(--font-ui); color:var(--indigo-deep); }
+.view h3,.kana-table-title,.kj-h{ font-weight:800; letter-spacing:.1px; }
+
+/* Encarts d'intro : carte douce avec liseré coloré, texte aéré */
+.kana-rule-note,.kj-method,.skills-intro,.hub-intro p,.panel > .rule-note{
+  background:var(--sand); border:var(--card-b); border-left:5px solid var(--coin);
+  border-radius:16px; padding:12px 16px; font-size:13.5px; line-height:1.6; color:#4a4339;
+}
+.skills-intro{ background:var(--sky); border-left-color:var(--kanji); }
+.kj-method{ background:var(--mint); border-left-color:var(--ok); }
+.kana-rule-note{ background:var(--coin-soft); }
+
+/* Pastille romaji : discrète, ronde, tactile */
+.rj-pagebar{ margin:0 0 14px; }
+.rj-page-btn{ border:2px solid var(--line-soft); background:#fff; border-radius:99px; padding:8px 14px; font-size:12.5px; font-weight:700; color:var(--indigo-deep); min-height:40px; transition:transform .12s ease, background .12s; }
+.rj-page-btn:hover{ transform:translateY(-1px); background:var(--sky); }
+
+/* Cartes génériques : même rayon, même relief, léger soulèvement au survol */
+.conv-pick,.tip-card,.badge-card,.kj-stat,.mn-tile,.pl-item,.kqs-btn,.kana-vocab-card,.sign-card,.gram-section,.read-group,.today-conv-pick,.lesson-card,.skill-card{
+  border:var(--card-b); border-radius:18px; background:#fff; box-shadow:var(--lift);
+  transition:transform .14s ease, box-shadow .14s ease, border-color .14s;
+}
+.conv-pick:hover,.mn-tile:hover,.kqs-btn:hover,.today-conv-pick:hover,.lesson-card:hover,.skill-card:hover{
+  transform:translateY(-2px); box-shadow:var(--lift-hover); border-color:var(--indigo); background:#fff; color:inherit;
+}
+.conv-pick:active,.mn-tile:active,.kqs-btn:active{ transform:translateY(1px); box-shadow:0 1px 0 rgba(28,45,79,.1); }
+
+/* Dialogues : cartes avec pastille d'icône ronde et badge net */
+.conv-list{ display:grid; gap:12px; }
+@media (min-width:681px){ .conv-list{ grid-template-columns:1fr 1fr; } }
+.conv-pick{ padding:14px 16px; gap:12px; align-items:center; }
+.conv-pick h4{ font-family:var(--font-ui); font-weight:800; font-size:15.5px; }
+.conv-pick .conv-badge{ background:var(--brand); font-weight:800; padding:5px 12px; }
+.conv-pick.is-done{ background:var(--mint); border-color:rgba(79,138,91,.45); }
+.conv-pick.is-done .conv-badge{ background:var(--ok); }
+.conv-listen{ min-width:44px; min-height:44px; border-radius:50%; }
+.conv-group{ font-family:var(--font-ui); font-weight:800; color:var(--indigo-deep); margin:20px 0 8px; font-size:15px; }
+.conv-progress{ background:#fff; border:var(--card-b); border-radius:16px; padding:12px 16px; box-shadow:var(--lift); }
+.today-track{ height:12px; border-radius:99px; background:#ECE6DA; overflow:hidden; }
+.today-track-fill{ background:linear-gradient(90deg,var(--ok),#7DB589); border-radius:99px; }
+
+/* Menus & Kyoto : tuiles carrées colorées */
+.mn-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:12px; }
+.mn-tile{ padding:14px 12px; text-align:left; }
+.mn-ico{ display:grid; place-items:center; width:44px; height:44px; border-radius:14px; background:var(--blush); font-size:24px; margin-bottom:8px; }
+.mn-tile:nth-child(3n+2) .mn-ico{ background:var(--sky); }
+.mn-tile:nth-child(3n+3) .mn-ico{ background:var(--mint); }
+.mn-challenge{ background:linear-gradient(135deg,var(--indigo-deep),#2C4A7C); color:#fff; border-radius:20px; box-shadow:var(--lift); }
+.mn-challenge *{ color:inherit; }
+
+/* Écoute : grosses tuiles d'action */
+.kqs-row{ display:grid; gap:12px; grid-template-columns:1fr; }
+@media (min-width:681px){ .kqs-row{ grid-template-columns:1fr 1fr; } }
+.kqs-btn{ padding:20px 16px; font-size:15px; font-weight:800; font-family:var(--font-ui); color:var(--indigo-deep); text-align:left; }
+.kqs-row .kqs-btn:first-child{ background:linear-gradient(135deg,var(--sky),#fff); }
+.kqs-row .kqs-btn:last-child{ background:linear-gradient(135deg,var(--blush),#fff); }
+.kqs-btn:hover{ color:var(--indigo-deep); }
+
+/* Astuces */
+.tip-card{ padding:14px 16px; margin:10px 0; border-left:5px solid var(--kanji); }
+.tip-card:nth-child(3n+2){ border-left-color:var(--brand); }
+.tip-card:nth-child(3n+3){ border-left-color:var(--ok); }
+.tip-today{ background:linear-gradient(135deg,var(--coin-soft),#fff); border:var(--card-b); border-radius:20px; padding:16px; box-shadow:var(--lift); }
+
+/* Progrès : tuiles chiffrées en couleur, badges façon médailles */
+.kj-dash{ display:grid; grid-template-columns:repeat(auto-fill,minmax(130px,1fr)); gap:10px; }
+.kj-stat{ padding:14px 8px; background:var(--sky); }
+.kj-stat:nth-child(4n+2){ background:var(--mint); }
+.kj-stat:nth-child(4n+3){ background:var(--coin-soft); }
+.kj-stat:nth-child(4n+4){ background:var(--blush); }
+.kj-stat b{ font-family:var(--font-ui); font-size:26px; font-weight:900; line-height:1.1; }
+.badge-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:12px; }
+.badge-card{ padding:14px 12px; text-align:center; }
+.badge-card.is-earned{ background:linear-gradient(180deg,var(--coin-soft),#fff); border-color:var(--coin); box-shadow:0 0 0 3px rgba(232,177,58,.18), var(--lift); }
+.badge-card:not(.is-earned){ background:#F2EEE6; box-shadow:none; }
+.bc-icon{ font-size:34px; line-height:1.1; margin-bottom:4px; }
+.bc-title{ font-family:var(--font-ui); font-weight:800; }
+.bc-track{ height:8px; border-radius:99px; background:#E6DFD2; overflow:hidden; }
+.bc-fill{ background:linear-gradient(90deg,var(--coin),#F3CB6B); border-radius:99px; }
+.lv-box{ background:linear-gradient(135deg,var(--indigo-deep),var(--kanji)); color:#fff; border-radius:20px; padding:16px; box-shadow:var(--lift); }
+.lv-box *{ color:inherit; }
+.lv-track{ height:12px; border-radius:99px; background:rgba(255,255,255,.22); overflow:hidden; }
+.cal-d{ border-radius:8px; }
+
+/* Kana : cellules en tuiles, mnémo lisible */
+.kana-tabs{ gap:8px; }
+.kana-solo-cell,.kana-compact-cell,.kana-pair-cell{ border:var(--card-b); border-radius:14px; background:#fff; box-shadow:0 2px 0 rgba(28,45,79,.07); transition:transform .12s ease, border-color .12s; }
+.kana-solo-cell:hover,.kana-compact-cell:hover,.kana-pair-cell:hover{ transform:translateY(-2px); border-color:var(--brand); }
+.kana-vocab-card{ padding:12px; text-align:center; }
+.kvc-jp{ font-family:'Shippori Mincho',serif; font-size:24px; color:var(--indigo-deep); }
+.kana-path-item{ border:var(--card-b); border-radius:18px; background:#fff; box-shadow:var(--lift); padding:14px 16px; margin-bottom:10px; transition:transform .14s, box-shadow .14s; }
+.kana-path-item:hover{ transform:translateY(-2px); box-shadow:var(--lift-hover); }
+
+/* JLPT : niveau N5/N4 en gros sélecteur, cartes kanji */
+.jlpt-level-btn{ border:2px solid var(--line-soft); background:#fff; border-radius:16px; min-width:64px; min-height:48px; font-family:var(--font-ui); font-weight:900; font-size:17px; color:var(--indigo-deep); box-shadow:var(--lift); transition:transform .12s; }
+.jlpt-level-btn.active{ background:var(--brand); border-color:var(--brand); color:#fff; box-shadow:0 3px 0 var(--brand-deep); }
+.kanji-card{ border:var(--card-b); border-radius:18px; background:#fff; box-shadow:var(--lift); }
+.rg-head{ font-weight:800; }
+
+/* Révision phrases : chips particules colorées, items en cartes */
+.pl-item{ padding:10px 12px; margin:8px 0; }
+.pl-jp{ font-size:20px; }
+.particle-legend{ background:#fff; border:var(--card-b); border-radius:16px; padding:10px 14px; box-shadow:var(--lift); }
+.empty{ background:linear-gradient(180deg,#fff,var(--sand)); border:var(--card-b); border-radius:22px; padding:28px 18px; }
+
+/* Cibles tactiles confortables */
+.rj-eye,.rj-eye-word,.rj-eye-section{ min-width:36px; min-height:36px; }
+details > summary{ cursor:pointer; min-height:44px; display:flex; align-items:center; gap:8px; font-weight:800; font-family:var(--font-ui); color:var(--indigo-deep); }
+
+/* Entrée en douceur des listes sur tous les écrans */
+@media (prefers-reduced-motion:no-preference){
+  .view.active .conv-pick,.view.active .tip-card,.view.active .badge-card,.view.active .mn-tile,.view.active .kj-stat,.view.active .kana-path-item,.view.active .pl-item{ animation:v3-rise .45s cubic-bezier(.2,.8,.2,1) both; }
+  .view.active .conv-pick:nth-child(2),.view.active .tip-card:nth-child(2),.view.active .badge-card:nth-child(2),.view.active .mn-tile:nth-child(2){ animation-delay:.05s; }
+  .view.active .conv-pick:nth-child(3),.view.active .tip-card:nth-child(3),.view.active .badge-card:nth-child(3),.view.active .mn-tile:nth-child(3){ animation-delay:.10s; }
+  .view.active .conv-pick:nth-child(n+4),.view.active .tip-card:nth-child(n+4),.view.active .badge-card:nth-child(n+4),.view.active .mn-tile:nth-child(n+4){ animation-delay:.15s; }
+}
+@keyframes v3-rise{ from{ opacity:0; transform:translateY(10px); } to{ opacity:1; transform:none; } }
