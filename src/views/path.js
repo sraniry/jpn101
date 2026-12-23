@@ -5,6 +5,7 @@ import { CONVERSATIONS, CORE_SET } from '../../data/phrases.js';
 import { LESSONS } from '../../data/lessons.js';
 import { showView } from '../nav.js';
 import { escapeHtml } from '../util.js';
+import { BLOCKS, blockState, blockPct, daysLeft, fmtDay, img, GOAL_DATE } from '../goal.js';
 
 // ---------- Mon parcours : la carte du chemin, avec « tu es ici » ----------
 // Pas de verrou : on peut toujours passer à la suite. Chaque étape a un critère clair.
@@ -43,7 +44,15 @@ export function renderPath(){
 
   let html = `<div class="hub-intro"><h2>Mon parcours</h2><p>${goal ? `Objectif : <b>${escapeHtml(goal)}</b>. ` : ''}Chemin dans l'ordre conseillé — rien n'est verrouillé.</p></div>`;
 
-  html += `<div class="path-map">`;
+  const dl = daysLeft();
+  html += `<div class="route"><div class="route-head"><div><span class="route-tag">Objectif</span><h3>JLPT N4 · ${fmtDay(GOAL_DATE)} 2027</h3></div><div class="route-days"><b>${dl}</b><span>jours</span></div></div>`;
+  BLOCKS.forEach((b, i) => {
+    const st = blockState(b), p = st === 'done' ? 100 : (st === 'now' ? blockPct(b) : 0);
+    html += `<div class="route-stop rs-${st}" style="--ph:url(${img(b.img)})"><div class="rs-n">${st === 'done' ? '✓' : i + 1}</div>
+      <div class="rs-txt"><small>${escapeHtml(b.place)} · ${fmtDay(b.from)} → ${fmtDay(b.to)}</small><b>${escapeHtml(b.title)}</b><span>${escapeHtml(b.plan)}</span>
+      <div class="hp-bar"><span style="width:${Math.max(st === 'next' ? 0 : 3, p)}%"></span></div></div></div>`;
+  });
+  html += `</div><h3 class="route-sub">Les étapes à cocher</h3><div class="path-map">`;
   steps.forEach((s, i) => {
     const state = s.done >= s.total ? 'done' : (i === cur ? 'now' : (s.done > 0 ? 'part' : 'next'));
     const p = pct(s);

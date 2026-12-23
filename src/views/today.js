@@ -1,6 +1,7 @@
 import { phrases, meta, saveMeta, todayStr, planToday, getConvDone, openMistakes, getQuizStats } from '../storage.js';
 import { sessionBilanHtml, totalXp } from '../xp.js';
 import { kitsune } from '../mascot.js';
+import { daysLeft, currentBlock, blockPct, img, fmtDay, GOAL_DATE } from '../goal.js';
 import { LESSONS } from '../../data/lessons.js';
 import { CONVERSATIONS } from '../../data/phrases.js';
 import { KANA_LESSONS, kanaPathState } from './kana.js';
@@ -134,7 +135,10 @@ export function renderToday(){
   const left = total - doneCount;
   const hello = doneCount === total ? 'Journée terminée. Bravo !' : (doneCount === 0 ? (gap >= 2 ? 'Content de te revoir.' : 'Prête pour aujourd\'hui ?') : `Encore ${left} étape${left > 1 ? 's' : ''}.`);
   const sub = doneCount === total ? 'Reviens demain : la série continue.' : `~${mins} min au total. Un peu chaque jour vaut mieux que 3 h le dimanche.`;
+  const blk = currentBlock(), dl = daysLeft();
   html += `<section class="hero" aria-label="Ton résumé du jour">
+    <div class="hero-photo" style="--ph:url(${img(blk.img)})"><div class="hp-count"><b>${dl}</b><span>jour${dl > 1 ? 's' : ''} avant le N4</span></div>
+      <div class="hp-place"><small>${escapeHtml(blk.place)}</small><b>${escapeHtml(blk.title)}</b><div class="hp-bar"><span style="width:${Math.max(3, blockPct(blk))}%"></span></div></div></div>
     <div class="hero-top"><div class="hero-mascot">${kitsune(mood, 76)}</div>
       <div><p class="hero-hello">${hello}</p><p class="hero-sub">${sub}</p></div></div>
     <div class="hero-stats">
@@ -150,30 +154,30 @@ export function renderToday(){
   html += `<div class="today-head"><h3>Programme du jour</h3><div class="today-track"><div class="today-track-fill" style="width:${(doneCount/total)*100}%"></div></div></div><div class="today-steps">`;
 
   const STEP = {};
-  STEP.kana = { view: 'kana', icon: 'あ', title: 'Kana du jour', time: '~10 min', desc: kanaLabel,
+  STEP.kana = { img: 'kanabook', view: 'kana', icon: 'あ', title: 'Kana du jour', time: '~10 min', desc: kanaLabel,
     why: 'Le décodage des kana doit devenir automatique — c\'est la fondation de tout le reste.', go: kanaDone ? 'Revoir' : 'Commencer' };
   const kjWhat = kj.phase === 'radicals' ? 'radicaux' : 'kanji';
-  STEP.kanji = { view: 'kanji', icon: '漢', title: 'Kanji du jour', time: '~10 min',
+  STEP.kanji = { img: 'brush', view: 'kanji', icon: '漢', title: 'Kanji du jour', time: '~10 min',
     desc: kj.paused ? `⏸️ On rattrape d'abord : ${kj.due} cartes à revoir (plus de ${DUE_PAUSE}), les nouveaux kanji reprennent après.`
       : (!kj.started ? 'Commence par les <b>radicaux</b> : les briques qui composent tous les kanji. 8 par jour.'
         : `${kj.introduced}/${kj.goal} ${kjWhat} nouveaux aujourd'hui · ${kj.due} carte${kj.due>1?'s':''} à réviser · ${kj.learnedTotal} kanji vus sur 2136`),
     why: '2136 kanji = 6 par jour pendant un an. Chaque kanji est découpé en briques, avec une petite histoire, et revient en révision au moment où tu allais l\'oublier.', go: kanjiDone ? 'Revoir' : 'Commencer' };
-  STEP.review = { view: 'review', icon: '🔁', title: 'Révisions des phrases', time: '~10 min',
+  STEP.review = { img: 'cafe', view: 'review', icon: '🔁', title: 'Révisions des phrases', time: '~10 min',
     desc: phrases.length === 0 ? 'Importe d\'abord le pack A0 → A2 dans « Mes phrases »'
       : (reviewDone ? `${Number(plan.reviews)||0} carte${(Number(plan.reviews)||0) > 1 ? 's' : ''} revue${(Number(plan.reviews)||0) > 1 ? 's' : ''} aujourd'hui ✓` : `${Number(plan.reviews)||0}/${reviewGoal} cartes revues aujourd'hui`) + (due>0 ? ` · ${due} à revoir` : ''),
     why: 'Répétition espacée : chaque carte revient pile au moment où tu commences à l\'oublier. Rappel actif : tape ta réponse avant de révéler.', go: reviewDone ? 'Revoir' : 'Commencer' };
-  STEP.lesson = { view: 'lessons', icon: '📘', title: nextLesson ? `Leçon : ${nextLesson.title}` : 'Leçons de grammaire', time: '~5 min',
+  STEP.lesson = { img: 'books', view: 'lessons', icon: '📘', title: nextLesson ? `Leçon : ${nextLesson.title}` : 'Leçons de grammaire', time: '~5 min',
     desc: nextLesson ? `Leçon ${LESSONS.indexOf(nextLesson) + 1} sur ${LESSONS.length} : la règle, des exemples, puis 6 questions. Il faut 5 bonnes réponses.` : 'Les 12 leçons sont faites. Bravo ! Tu peux les relire quand tu veux.',
     why: 'Une petite règle de grammaire par jour : c\'est elle qui te permet de construire tes propres phrases, pas seulement de les répéter.', go: lessonDone ? 'Revoir' : 'Commencer' };
-  STEP.errors = { view: 'mistakes', icon: '❗', title: 'Retravailler 3 erreurs', time: '~3 min',
+  STEP.errors = { img: 'lanterns', view: 'mistakes', icon: '❗', title: 'Retravailler 3 erreurs', time: '~3 min',
     desc: openErr === 0 ? 'Aucune erreur en attente : bravo ! Ce qui te fait trébucher apparaîtra ici.' : (errDone ? 'Fait pour aujourd\'hui. Les erreurs réussies 3 fois disparaissent de la liste.' : `${openErr} erreur${openErr > 1 ? 's' : ''} en attente : on en reprend ${errGoal} aujourd'hui.`),
     why: 'Ce qui t\'a fait trébucher est ce qui te fait le plus progresser. 3 minutes suffisent.', go: errDone ? 'Revoir' : 'Commencer' };
-  STEP.challenge = { view: 'menus', icon: ch.icon, title: `Défi du jour : ${escapeHtml(ch.title)}`, time: '~5 min', desc: escapeHtml(ch.goal), why: escapeHtml(ch.tip), go: challengeDone ? 'Refaire' : 'Relever le défi' };
+  STEP.challenge = { img: 'ramen', view: 'menus', icon: ch.icon, title: `Défi du jour : ${escapeHtml(ch.title)}`, time: '~5 min', desc: escapeHtml(ch.goal), why: escapeHtml(ch.tip), go: challengeDone ? 'Refaire' : 'Relever le défi' };
 
   planIds.forEach((id, n) => {
     const isDone = flagOf[id], num = isDone ? '✓' : n + 1;
     if(id === 'conv'){
-      html += `<div class="today-step today-step-conv ${convDone?'is-done':''}">
+      html += `<div class="today-step today-step-conv ${convDone?'is-done':''}" style="--ph:url(${img('station')})">
     <div class="ts-check">${num}</div>
     <div class="ts-body">
       <div class="ts-title"><span class="ts-icon">💬</span>Dialogues<span class="ts-time">~10 min</span></div>
@@ -188,7 +192,7 @@ export function renderToday(){
     }
     const st = STEP[id];
     const title = id === 'challenge' ? st.title : escapeHtml(st.title);
-    html += `<div class="today-step ${isDone?'is-done':''}" data-view="${st.view}" data-step="${id}">
+    html += `<div class="today-step ${isDone?'is-done':''}" data-view="${st.view}" data-step="${id}" style="--ph:url(${img(st.img)})">
     <div class="ts-check">${num}</div>
     <div class="ts-body">
       <div class="ts-title"><span class="ts-icon">${st.icon}</span>${title}<span class="ts-time">${st.time}</span></div>

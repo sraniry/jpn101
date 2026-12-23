@@ -98,3 +98,37 @@ nav.tabs button.active{ background:var(--indigo-deep); border-color:var(--indigo
   .hero-stats{ grid-template-columns:1fr 1fr 56px; } .goal-ring{ width:56px; height:56px; }
 }
 @media (prefers-reduced-motion: reduce){ .hero-mascot{ animation:none; } }
+
+/* ===== Étape 2 : photos de Kyoto, objectif N4 ===== */
+.hero{ padding:0; overflow:hidden; }
+.hero > :not(.hero-photo){ margin-left:18px; margin-right:18px; }
+.hero > .hero-top{ margin-top:14px; } .hero > .hero-bars{ margin-bottom:18px; }
+.hero > .hero-cta{ width:calc(100% - 36px); }
+.hero-photo{ position:relative; height:148px; background:linear-gradient(0deg,rgba(28,45,79,.72),rgba(28,45,79,.05) 70%), var(--ph) center 40%/cover; color:#fff; display:flex; align-items:flex-end; justify-content:space-between; gap:12px; padding:14px 16px; }
+.hp-count{ display:flex; flex-direction:column; line-height:1; background:rgba(255,255,255,.18); backdrop-filter:blur(8px); border:1px solid rgba(255,255,255,.4); border-radius:16px; padding:10px 14px; position:absolute; top:12px; right:12px; }
+.hp-count b{ font-family:var(--font-ui); font-size:34px; font-weight:900; } .hp-count span{ font-size:12px; font-weight:700; margin-top:3px; }
+.hp-place{ min-width:0; flex:1; } .hp-place small{ display:block; font-size:12px; opacity:.9; letter-spacing:.5px; text-transform:uppercase; }
+.hp-place b{ font-family:var(--font-ui); font-size:17px; font-weight:900; display:block; margin-bottom:6px; text-shadow:0 1px 6px rgba(0,0,0,.35); }
+.hp-bar{ height:7px; background:rgba(255,255,255,.3); border-radius:99px; overflow:hidden; } .hp-bar span{ display:block; height:100%; background:var(--coin); border-radius:99px; }
+
+.today-step, .hub-card{ position:relative; overflow:hidden; isolation:isolate; }
+.today-step::after, .hub-card::after{ content:''; position:absolute; inset:0 0 0 58%; z-index:-1; background:linear-gradient(90deg,var(--ph-bg,#fff) 0%,rgba(255,255,255,0) 55%), var(--ph) center/cover; opacity:.85; transition:opacity .2s, transform .4s; }
+.today-step:hover::after, .hub-card:hover::after{ opacity:1; transform:scale(1.04); }
+.today-step.is-done{ --ph-bg:var(--ok-soft); } .today-step.is-done::after{ filter:grayscale(.7); opacity:.5; }
+.today-step .ts-go{ background:rgba(255,255,255,.92); border-radius:99px; padding:6px 12px; box-shadow:0 1px 6px rgba(28,45,79,.15); }
+.hub-card{ min-height:84px; border:2px solid var(--line-soft); border-radius:var(--r-card); background:#fff; }
+.hub-card .hub-chip{ background:rgba(255,255,255,.94); font-weight:800; }
+.hub-card:hover{ transform:translateY(-2px); border-color:var(--indigo); }
+.hub-ico{ background:var(--kanji-soft); border-radius:14px; height:44px; display:flex; align-items:center; justify-content:center; }
+
+.route{ border-radius:var(--r-card); background:var(--indigo-deep); color:#fff; padding:16px; margin-bottom:18px; box-shadow:var(--lift); }
+.route-head{ display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
+.route-tag{ font-size:12px; text-transform:uppercase; letter-spacing:1px; color:#f3d9a8; } .route-head h3{ margin:2px 0 0; font-family:var(--font-ui); font-size:20px; }
+.route-days{ text-align:center; background:var(--coin); color:#3a2a05; border-radius:14px; padding:8px 14px; } .route-days b{ display:block; font-family:var(--font-ui); font-size:28px; font-weight:900; line-height:1; } .route-days span{ font-size:12px; font-weight:800; }
+.route-stop{ position:relative; display:flex; gap:12px; align-items:stretch; min-height:92px; border-radius:16px; overflow:hidden; margin-top:10px; padding:12px; color:#fff; background:linear-gradient(90deg,rgba(28,45,79,.92) 35%,rgba(28,45,79,.25)), var(--ph) center/cover; border:2px solid transparent; }
+.route-stop.rs-now{ border-color:var(--coin); box-shadow:0 0 0 3px rgba(232,177,58,.3); }
+.route-stop.rs-next{ filter:saturate(.55); } .route-stop.rs-done{ background:linear-gradient(90deg,rgba(58,107,69,.95) 35%,rgba(58,107,69,.3)), var(--ph) center/cover; }
+.rs-n{ flex:none; width:34px; height:34px; border-radius:50%; background:#fff; color:var(--indigo-deep); font-family:var(--font-ui); font-weight:900; display:flex; align-items:center; justify-content:center; }
+.rs-now .rs-n{ background:var(--coin); }
+.rs-txt{ display:flex; flex-direction:column; gap:3px; min-width:0; flex:1; } .rs-txt small{ font-size:12px; opacity:.9; } .rs-txt b{ font-family:var(--font-ui); font-size:16px; font-weight:900; } .rs-txt span{ font-size:13px; opacity:.95; }
+.route-sub{ font-family:var(--font-ui); color:var(--indigo-deep); margin:6px 0 10px; }

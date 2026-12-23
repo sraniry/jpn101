@@ -8,8 +8,9 @@ import { escapeHtml } from '../util.js';
 
 // ---------- Hubs : trois grandes entrées qui regroupent les écrans ----------
 // Une carte = un écran. Chaque carte dit en une ligne à quoi ça sert et où tu en es.
-function card(view, icon, title, desc, chip, opts){
-  return `<button type="button" class="hub-card" data-go="${view}"${opts ? ` data-opts='${escapeHtml(JSON.stringify(opts))}'` : ''}>
+function card(view, icon, title, desc, chip, opts, ph){
+  const photo = ph || ({kana:'kanabook',kanji:'brush',lessons:'books',texts:'cafe',reading:'station',grammar:'books',jlpt:'kiyomizu',conversation:'cafe',menus:'ramen',listening:'gion',progress:'autumn',mistakes:'lanterns',tips:'sakura',review:'cafe',skills:'konbini',add:'sakura2',help:'bamboo'})[view];
+  return `<button type="button" class="hub-card" style="--ph:url(img/${photo}.jpg)" data-go="${view}"${opts ? ` data-opts='${escapeHtml(JSON.stringify(opts))}'` : ''}>
     <span class="hub-ico" aria-hidden="true">${icon}</span>
     <span class="hub-txt"><b>${escapeHtml(title)}</b><small>${escapeHtml(desc)}</small></span>
     ${chip ? `<span class="hub-chip">${escapeHtml(chip)}</span>` : ''}
