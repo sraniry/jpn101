@@ -1,0 +1,25 @@
+/* Icônes SVG (Phosphor duotone, MIT) : remplacent les emojis-icônes. */
+.ic{ width:1.25em; height:1.25em; fill:currentColor; vertical-align:-.22em; flex:none; }
+.tab-ico{ display:inline-flex; align-items:center; justify-content:center; }
+.tab-ico .ic{ width:24px; height:24px; color:var(--indigo); transition:transform .15s ease, color .15s ease; }
+nav.tabs button[data-view=today] .tab-ico .ic{ color:var(--brand); }
+nav.tabs button[data-view=path] .tab-ico .ic{ color:var(--ok); }
+nav.tabs button[data-view=learn] .tab-ico .ic{ color:var(--indigo); }
+nav.tabs button[data-view=speak] .tab-ico .ic{ color:var(--coin-deep); }
+nav.tabs button[data-view=me] .tab-ico .ic{ color:#6b4fa0; }
+nav.tabs button.active .tab-ico .ic{ color:#fff; transform:scale(1.1); }
+@media (max-width:680px){
+  nav.tabs button.active .tab-ico .ic{ color:var(--brand-deep); transform:scale(1.18); }
+}
+/* Cartes des hubs : pastille colorée par rubrique */
+.hub-ico .ic{ width:26px; height:26px; }
+#learnArea .hub-ico{ color:var(--kanji); background:var(--kanji-soft); }
+#speakArea .hub-ico{ color:var(--brand-deep); background:#fde9e1; }
+#meArea .hub-ico{ color:var(--ok-deep); background:var(--ok-soft); }
+/* Accueil : étapes et puces */
+.ts-icon{ display:inline-flex; align-items:center; margin-right:6px; color:var(--indigo); }
+.ts-icon .ic{ width:1.3em; height:1.3em; }
+.stat-streak span .ic{ color:var(--brand); } .stat-xp span .ic{ color:var(--coin-deep); } .stat-streak small .ic{ color:#3b82c4; }
+/* Parcours */
+.pm-circle .ic{ width:22px; height:22px; color:var(--indigo); }
+.pm-done .pm-circle .ic, .pm-now .pm-circle .ic{ color:#fff; }

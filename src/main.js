@@ -1,5 +1,7 @@
 if('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(()=>{});
 import './polish.js';
+import { injectSprite } from './icons.js';
+injectSprite();
 import { loadAll, meta, getDueAll, getReviewDue, updateStreak, migrateLegacyStores } from './storage.js';
 import { speak, renderSoundBars } from './tts.js';
 import { renderSkills } from './views/skills.js';

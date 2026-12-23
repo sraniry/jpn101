@@ -342,3 +342,47 @@ details > summary{ cursor:pointer; min-height:44px; display:flex; align-items:ce
   .view.active .conv-pick:nth-child(n+4),.view.active .tip-card:nth-child(n+4),.view.active .badge-card:nth-child(n+4),.view.active .mn-tile:nth-child(n+4){ animation-delay:.15s; }
 }
 @keyframes v3-rise{ from{ opacity:0; transform:translateY(10px); } to{ opacity:1; transform:none; } }
+
+/* ===== Étape 6 : quiz, flashcards, motif, mouvement ===== */
+:root{ --spring:linear(0,.36 8%,.8 17%,1.04 27%,1.1 33%,1.04 43%,.99 55%,1 70%,1); --pat-seigaiha:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='60' height='30' viewBox='0 0 60 30'><g fill='none' stroke='%23ffffff' stroke-width='1.2' stroke-opacity='.55'><circle cx='30' cy='30' r='28'/><circle cx='30' cy='30' r='20'/><circle cx='30' cy='30' r='12'/><circle cx='0' cy='15' r='28'/><circle cx='0' cy='15' r='20'/><circle cx='0' cy='15' r='12'/><circle cx='60' cy='15' r='28'/><circle cx='60' cy='15' r='20'/><circle cx='60' cy='15' r='12'/></g></svg>"); --space-1:4px; --space-2:8px; --space-3:12px; --space-4:16px; --space-5:24px; --space-6:32px; --r-sm:8px; --r-md:12px; --r-lg:20px; --r-xl:28px; }
+/* Motif seigaiha discret sur les bannières photo */
+.hero-photo::before, .subbar::before, .route-stop::before{ content:''; position:absolute; inset:0; background:var(--pat-seigaiha); background-size:48px 24px; opacity:.16; pointer-events:none; mix-blend-mode:soft-light; }
+.hero-photo, .subbar{ isolation:isolate; }
+.hero-photo > *, .subbar > *{ position:relative; z-index:1; }
+.hero-photo > .hp-count{ position:absolute; }
+/* Papier washi : grain léger sur le fond de l'app */
+body{ background-image:radial-gradient(rgba(34,42,53,.035) 1px, transparent 1px); background-size:22px 22px; }
+/* Rebonds en ressort quand c'est pris en charge */
+@supports (transition-timing-function: linear(0,1)){
+  .kj-choice.ok, .kqc-btn.correct, .mn-choice.ok, .qz-opt.ok, .hero-mascot, .done-fox{ animation-timing-function:var(--spring); }
+  .today-step, .hub-card, .kana-path-item, .conv-pick, .path-btn, nav.tabs button{ transition-timing-function:var(--spring); transition-duration:.35s; }
+}
+/* Squircle en amélioration progressive */
+@supports (corner-shape: squircle){ .panel, .hero, .today-step, .hub-card, .route, .conv-done, .kj-card, .flashcard{ corner-shape:squircle; border-radius:calc(var(--r-card) * 1.5); } }
+
+/* Flashcard de phrase : carte papier, grand texte, boutons de note en relief */
+.flashcard{ min-height:260px; border-radius:var(--r-xl); border:2px solid var(--line-soft); background:linear-gradient(160deg,#fff 0%,#fff6e8 100%); box-shadow:var(--lift); }
+.flashcard::before{ border:2px dashed rgba(200,69,42,.18); border-radius:var(--r-lg); }
+.flashcard .jp-text{ font-size:clamp(30px,6vw,40px); letter-spacing:.5px; }
+.flashcard .fr-text{ font-family:var(--font-ui); font-weight:700; }
+.flashcard .listen-btn{ width:68px; height:68px; box-shadow:0 5px 0 var(--brand-deep); transition:transform .1s, box-shadow .1s; }
+.flashcard .listen-btn:active{ transform:translateY(4px); box-shadow:0 1px 0 var(--brand-deep); }
+.flashcard .tag-pill{ background:var(--ok); } .flashcard .level-pill{ background:var(--kanji); }
+.rate-row{ gap:8px; }
+.rate-row button{ border-radius:var(--r-md); padding:14px 6px; font-family:var(--font-ui); font-weight:800; border:none; box-shadow:0 4px 0 rgba(0,0,0,.22); transition:transform .08s, box-shadow .08s; }
+.rate-row button:active{ transform:translateY(3px); box-shadow:0 1px 0 rgba(0,0,0,.22); }
+.rate-again{ background:#c0504a; } .rate-hard{ background:#d28a2c; } .rate-good{ background:var(--ok); } .rate-easy{ background:var(--kanji); }
+
+/* Quiz : question en grand, choix en grille nette */
+.kqc-question{ font-size:clamp(44px,12vw,64px); text-shadow:0 6px 16px rgba(44,74,124,.14); }
+.kqc-choices{ max-width:420px; gap:12px; }
+.kqc-btn{ border-radius:var(--r-lg); padding:16px 10px; font-size:18px; }
+.kqc-sound-btn{ background:var(--kanji-soft); border:2px solid #cbd8ee; color:var(--kanji); font-family:var(--font-ui); font-weight:800; box-shadow:0 2px 0 #cbd8ee; }
+.jq-question, .mn-q{ font-family:var(--font-ui); font-weight:800; line-height:1.5; }
+.jq-type{ font-family:var(--font-ui); font-weight:800; background:var(--kanji); }
+
+/* Intros longues repliées sur téléphone */
+.intro-clamp{ position:relative; max-height:4.6em; overflow:hidden; }
+.intro-clamp.open{ max-height:none; }
+.intro-clamp:not(.open)::after{ content:''; position:absolute; left:0; right:0; bottom:0; height:2.2em; background:linear-gradient(transparent,var(--coin-soft)); pointer-events:none; }
+.intro-more{ display:block; margin:6px 0 0 auto; border:none; background:none; color:var(--brand-deep); font-family:var(--font-ui); font-weight:800; font-size:13px; min-height:32px; cursor:pointer; }

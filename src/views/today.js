@@ -3,6 +3,7 @@ import { predictChip } from '../predict.js';
 import { sessionBilanHtml, totalXp, levelOf } from '../xp.js';
 import { fx, petals } from '../feedback.js';
 import { kitsune } from '../mascot.js';
+import { ico, icon } from '../icons.js';
 import { daysLeft, currentBlock, blockPct, img, fmtDay, GOAL_DATE } from '../goal.js';
 import { LESSONS_ALL as LESSONS } from '../../data/lessons.js';
 import { CONVERSATIONS } from '../../data/phrases.js';
@@ -146,8 +147,8 @@ export function renderToday(){
       <div><p class="hero-hello">${hello}</p><p class="hero-sub">${sub}</p></div></div>
     <div class="hero-meta"><span>${escapeHtml(predictChip())}</span>${meta.studyWhen ? `<span>Ta séance : ${escapeHtml(meta.studyWhen.toLowerCase())}${meta.studyTime ? ' · ' + escapeHtml(meta.studyTime) : ''}</span>` : ''}</div>
     <div class="hero-stats">
-      <div class="stat-chip stat-streak"><span>🔥 Série</span><b>${streak} jour${streak > 1 ? 's' : ''}</b><small>${graceAvailable() ? '🧊 Gel dispo' : 'Gel utilisé cette semaine'}</small></div>
-      <div class="stat-chip stat-xp"><span>⭐ Niveau ${level}</span><div class="xp-bar" title="${xp} points"><span style="width:${Math.max(4, lvP)}%"></span></div></div>
+      <div class="stat-chip stat-streak"><span>${icon('fire')} Série</span><b>${streak} jour${streak > 1 ? 's' : ''}</b><small>${graceAvailable() ? icon('snowflake') + ' Gel dispo' : 'Gel utilisé cette semaine'}</small></div>
+      <div class="stat-chip stat-xp"><span>${icon('star')} Niveau ${level}</span><div class="xp-bar" title="${xp} points"><span style="width:${Math.max(4, lvP)}%"></span></div></div>
       <div class="goal-ring" role="img" aria-label="${doneCount} étapes sur ${total}"><svg width="64" height="64" viewBox="0 0 64 64"><circle class="gr-bg" cx="32" cy="32" r="26" fill="none" stroke-width="8"/><circle class="gr-fg" cx="32" cy="32" r="26" fill="none" stroke-width="8" stroke-linecap="round" stroke-dasharray="${ring.toFixed(1)}" stroke-dashoffset="${ringOff.toFixed(1)}"/></svg><span>${doneCount}/${total}</span></div>
     </div>
     <button type="button" class="btn-primary hero-cta" id="heroGo">${doneCount === total ? 'Prendre le bonus' : (doneCount === 0 ? 'Commencer' : 'Continuer')} →</button>
@@ -176,7 +177,7 @@ export function renderToday(){
   STEP.errors = { img: 'lanterns', view: 'mistakes', icon: '❗', title: 'Retravailler 3 erreurs', time: '~3 min',
     desc: openErr === 0 ? 'Aucune erreur en attente : bravo ! Ce qui te fait trébucher apparaîtra ici.' : (errDone ? 'Fait pour aujourd\'hui. Les erreurs réussies 3 fois disparaissent de la liste.' : `${openErr} erreur${openErr > 1 ? 's' : ''} en attente : on en reprend ${errGoal} aujourd'hui.`),
     why: 'Ce qui t\'a fait trébucher est ce qui te fait le plus progresser. 3 minutes suffisent.', go: errDone ? 'Revoir' : 'Commencer' };
-  STEP.challenge = { img: 'ramen', view: 'menus', icon: ch.icon, title: `Défi du jour : ${escapeHtml(ch.title)}`, time: '~5 min', desc: escapeHtml(ch.goal), why: escapeHtml(ch.tip), go: challengeDone ? 'Refaire' : 'Relever le défi' };
+  STEP.challenge = { img: 'ramen', view: 'menus', icon: '🎯', title: `Défi du jour : ${escapeHtml(ch.title)}`, time: '~5 min', desc: escapeHtml(ch.goal), why: escapeHtml(ch.tip), go: challengeDone ? 'Refaire' : 'Relever le défi' };
 
   planIds.forEach((id, n) => {
     const isDone = flagOf[id], num = isDone ? '✓' : n + 1;
@@ -184,7 +185,7 @@ export function renderToday(){
       html += `<div class="today-step today-step-conv ${convDone?'is-done':''}" style="--ph:url(${img('station')})">
     <div class="ts-check">${num}</div>
     <div class="ts-body">
-      <div class="ts-title"><span class="ts-icon">💬</span>Dialogues<span class="ts-time">~10 min</span></div>
+      <div class="ts-title"><span class="ts-icon">${icon('chat-circle-dots')}</span>Dialogues<span class="ts-time">~10 min</span></div>
       <div class="ts-desc">${convs.length ? `${convProgress}/${CONV_GOAL} terminés aujourd'hui — de très courts dialogues pour commander, demander, remercier.` : 'Aucun dialogue disponible'}</div>
       <div class="today-conv-picks">
         ${convs.map(c=>`<button class="today-conv-pick" data-conv="${c.id}">${c.icon} ${escapeHtml(c.title)} →</button>`).join('')}
@@ -199,7 +200,7 @@ export function renderToday(){
     html += `<div class="today-step ${isDone?'is-done':''}" data-view="${st.view}" data-step="${id}" style="--ph:url(${img(st.img)})">
     <div class="ts-check">${num}</div>
     <div class="ts-body">
-      <div class="ts-title"><span class="ts-icon">${st.icon}</span>${title}<span class="ts-time">${st.time}</span></div>
+      <div class="ts-title"><span class="ts-icon">${ico(st.icon)}</span>${title}<span class="ts-time">${st.time}</span></div>
       <div class="ts-desc">${st.desc}</div>
       <div class="ts-why">${st.why}</div>
     </div>
@@ -216,7 +217,7 @@ export function renderToday(){
   const bonus = bonusOfTheDay();
   html += `<div class="today-bonus-step" data-view="${bonus.view}">
     <div class="tbs-tag">Bonus du jour${doneCount === total ? ' — tout est fait, offre-toi ça' : ' (optionnel)'}</div>
-    <div class="ts-title"><span class="ts-icon">${bonus.icon}</span>${bonus.title}<span class="ts-time">${bonus.time}</span></div>
+    <div class="ts-title"><span class="ts-icon">${ico(bonus.icon)}</span>${bonus.title}<span class="ts-time">${bonus.time}</span></div>
     <div class="ts-desc">${bonus.desc}</div>
     <div class="ts-why">${bonus.why}</div>
     <span class="ts-go">Y aller →</span>

@@ -5,6 +5,7 @@ import { CONVERSATIONS, CORE_SET } from '../../data/phrases.js';
 import { LESSONS, LESSONS_N4 } from '../../data/lessons.js';
 import { showView } from '../nav.js';
 import { escapeHtml } from '../util.js';
+import { ico, icon } from '../icons.js';
 import { predictCardHtml } from '../predict.js';
 import { BLOCKS, blockState, blockPct, daysLeft, fmtDay, img, GOAL_DATE } from '../goal.js';
 
@@ -63,7 +64,7 @@ export function renderPath(){
     const isLast = i === steps.length - 1;
     html += `<div class="pm-row pm-${state}" data-go="${s.view}">
       <div class="pm-left">
-        <div class="pm-circle" aria-hidden="true">${state === 'done' ? '✓' : s.icon}</div>
+        <div class="pm-circle" aria-hidden="true">${state === 'done' ? icon('check-circle') : ico(s.icon)}</div>
         ${isLast ? '' : `<div class="pm-line"></div>`}
       </div>
       <div class="pm-info">
