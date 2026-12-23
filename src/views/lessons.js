@@ -1,4 +1,4 @@
-import { LESSONS } from '../../data/lessons.js';
+import { LESSONS_ALL as LESSONS, LESSONS_N4 } from '../../data/lessons.js';
 import { meta, saveMeta, recordAnswer, registerStudyActivity, addQuizStat, planMark } from '../storage.js';
 import { speak } from '../tts.js';
 import { escapeHtml, kanaToRomaji } from '../util.js';
@@ -21,8 +21,14 @@ export function renderLessons(opts){
 function renderList(area){
   const done = meta.lessonsDone || [];
   area.innerHTML = `<div class="hub-intro"><h2>Leçons de grammaire</h2><p>${LESSONS.length} petites leçons dans l'ordre. Chacune : la règle en quelques lignes, des exemples avec audio, l'erreur classique des francophones, puis 6 questions. Valide-la avec 5 bonnes réponses.</p></div>
-    <ol class="path-list">${LESSONS.map((l, i) => `<li class="path-step ${done.includes(l.id) ? 'done' : (i === done.length ? 'now' : 'next')}"><button type="button" class="path-btn" data-id="${l.id}">
-      <span class="path-num">${done.includes(l.id) ? '✓' : i + 1}</span><span class="path-body"><b>${l.icon} ${escapeHtml(l.title)}</b><small>${escapeHtml(l.why)}</small></span></button></li>`).join('')}</ol>`;
+    ${(() => {
+      const nextIdx = LESSONS.findIndex(l => !done.includes(l.id));
+      const item = (l, i) => `<li class="path-step ${done.includes(l.id) ? 'done' : (i === nextIdx ? 'now' : 'next')}"><button type="button" class="path-btn" data-id="${l.id}">
+      <span class="path-num">${done.includes(l.id) ? '✓' : i + 1}</span><span class="path-body"><b>${l.icon} ${escapeHtml(l.title)}</b><small>${escapeHtml(l.why)}</small></span></button></li>`;
+      const split = LESSONS.length - LESSONS_N4.length;
+      return `<h4 class="kj-h">Niveau N5 : les bases</h4><ol class="path-list">${LESSONS.slice(0, split).map((l, i) => item(l, i)).join('')}</ol>
+      <h4 class="kj-h">Niveau N4 : objectif fin avril</h4><ol class="path-list">${LESSONS.slice(split).map((l, i) => item(l, split + i)).join('')}</ol>`;
+    })()}`;
   area.querySelectorAll('[data-id]').forEach(b => b.addEventListener('click', () => { st = { id: b.dataset.id, i: 0, right: 0, answered: false, done: false, quiz: false }; renderLessons(); window.scrollTo({ top: 0 }); }));
 }
 
@@ -102,12 +108,15 @@ let tx = { id: null, q: -1, right: 0, texts: null };
 export async function renderTexts(){
   const area = document.getElementById('textsArea');
   if(!tx.texts){
-    try{ tx.texts = (await import('../../data/reading-texts.js')).READING_TEXTS; }catch(e){ area.innerHTML = '<div class="skills-intro">Les petits textes arrivent bientôt.</div>'; return; }
+    try{
+      tx.texts = (await import('../../data/reading-texts.js')).READING_TEXTS;
+      try{ tx.texts = [...tx.texts, ...(await import('../../data/reading-texts-n4.js')).READING_TEXTS_N4]; }catch(e){}
+    }catch(e){ area.innerHTML = '<div class="skills-intro">Les petits textes arrivent bientôt.</div>'; return; }
   }
   const done = meta.textsDone || [];
   if(!tx.id){
     area.innerHTML = `<div class="hub-intro"><h2>Petits textes</h2><p>De vrais petits messages : un mot du logeur, une affiche, un menu. Lis d'abord, devine, puis touche une phrase pour voir le romaji et la traduction.</p></div>
-      <ol class="path-list">${tx.texts.map((t, i) => `<li class="path-step ${done.includes(t.id) ? 'done' : 'next'}"><button type="button" class="path-btn" data-id="${t.id}"><span class="path-num">${done.includes(t.id) ? '✓' : i + 1}</span><span class="path-body"><b>${escapeHtml(t.title)}</b><small>${escapeHtml(t.kind)} · niveau ${t.level}</small></span></button></li>`).join('')}</ol>`;
+      <ol class="path-list">${tx.texts.map((t, i) => `<li class="path-step ${done.includes(t.id) ? 'done' : 'next'}"><button type="button" class="path-btn" data-id="${t.id}"><span class="path-num">${done.includes(t.id) ? '✓' : i + 1}</span><span class="path-body"><b>${escapeHtml(t.title)}</b><small>${escapeHtml(t.kind)} · ${t.level === 'N4' ? 'JLPT N4' : 'niveau ' + t.level}</small></span></button></li>`).join('')}</ol>`;
     area.querySelectorAll('[data-id]').forEach(b => b.addEventListener('click', () => { tx.id = b.dataset.id; tx.q = -1; tx.right = 0; renderTexts(); window.scrollTo({ top: 0 }); }));
     return;
   }

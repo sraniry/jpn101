@@ -3,7 +3,7 @@ import { sessionBilanHtml, totalXp, levelOf } from '../xp.js';
 import { fx, petals } from '../feedback.js';
 import { kitsune } from '../mascot.js';
 import { daysLeft, currentBlock, blockPct, img, fmtDay, GOAL_DATE } from '../goal.js';
-import { LESSONS } from '../../data/lessons.js';
+import { LESSONS_ALL as LESSONS } from '../../data/lessons.js';
 import { CONVERSATIONS } from '../../data/phrases.js';
 import { KANA_LESSONS, kanaPathState } from './kana.js';
 import { openConversation } from './conversation.js';
@@ -169,7 +169,7 @@ export function renderToday(){
       : (reviewDone ? `${Number(plan.reviews)||0} carte${(Number(plan.reviews)||0) > 1 ? 's' : ''} revue${(Number(plan.reviews)||0) > 1 ? 's' : ''} aujourd'hui ✓` : `${Number(plan.reviews)||0}/${reviewGoal} cartes revues aujourd'hui`) + (due>0 ? ` · ${due} à revoir` : ''),
     why: 'Répétition espacée : chaque carte revient pile au moment où tu commences à l\'oublier. Rappel actif : tape ta réponse avant de révéler.', go: reviewDone ? 'Revoir' : 'Commencer' };
   STEP.lesson = { img: 'books', view: 'lessons', icon: '📘', title: nextLesson ? `Leçon : ${nextLesson.title}` : 'Leçons de grammaire', time: '~5 min',
-    desc: nextLesson ? `Leçon ${LESSONS.indexOf(nextLesson) + 1} sur ${LESSONS.length} : la règle, des exemples, puis 6 questions. Il faut 5 bonnes réponses.` : 'Les 12 leçons sont faites. Bravo ! Tu peux les relire quand tu veux.',
+    desc: nextLesson ? `Leçon ${LESSONS.indexOf(nextLesson) + 1} sur ${LESSONS.length} : la règle, des exemples, puis 6 questions. Il faut 5 bonnes réponses.` : `Les ${LESSONS.length} leçons sont faites. Bravo ! Tu peux les relire quand tu veux.`,
     why: 'Une petite règle de grammaire par jour : c\'est elle qui te permet de construire tes propres phrases, pas seulement de les répéter.', go: lessonDone ? 'Revoir' : 'Commencer' };
   STEP.errors = { img: 'lanterns', view: 'mistakes', icon: '❗', title: 'Retravailler 3 erreurs', time: '~3 min',
     desc: openErr === 0 ? 'Aucune erreur en attente : bravo ! Ce qui te fait trébucher apparaîtra ici.' : (errDone ? 'Fait pour aujourd\'hui. Les erreurs réussies 3 fois disparaissent de la liste.' : `${openErr} erreur${openErr > 1 ? 's' : ''} en attente : on en reprend ${errGoal} aujourd'hui.`),

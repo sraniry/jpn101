@@ -1,4 +1,5 @@
-// Vocabulaire JLPT N4 — uniquement des mots absents du N5.
+// Vocabulaire JLPT N4 — uniquement des mots absents du N5. Le lot complémentaire (jlpt-n4-vocab-extra.js) est ajouté en fin de fichier.
+import { N4_VOCAB_EXTRA } from './jlpt-n4-vocab-extra.js';
 export const N4_VOCAB = [
  {
   "theme": "Verbes : actions du quotidien",
@@ -3193,4 +3194,5 @@ export const N4_VOCAB = [
   ]
  }
 ];
+N4_VOCAB.push(...N4_VOCAB_EXTRA);
 export const N4_VOCAB_ALL = N4_VOCAB.flatMap(g => g.items);

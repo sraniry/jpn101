@@ -4,12 +4,28 @@ import { N4_KANJI } from '../../data/jlpt-n4.js';
 import { N4_VOCAB, N4_VOCAB_ALL } from '../../data/jlpt-n4-vocab.js';
 import { N4_GRAMMAR, N4_GRAMMAR_QUIZ } from '../../data/jlpt-n4-grammar.js';
 import { N4_LISTENING } from '../../data/jlpt-n4-listening.js';
+import { N4_LISTENING_EXTRA } from '../../data/jlpt-n4-listening-extra.js';
+import { READING_TEXTS_N4 } from '../../data/reading-texts-n4.js';
 import { PIEGES } from '../../data/jlpt-pieges.js';
 import { KANJI_SENTENCES } from '../../data/jlpt-kanji-sentences.js';
 import { KANJI_RADICALS } from '../../data/kanji-radicals.js';
 import { CONVERSATIONS } from '../../data/phrases.js';
 import { phrases, newCard, savePhrases, existingKeySet, cardKey, registerStudyActivity,
-         getExamHistory, addExamRecord, addQuizStat, bestQuizScore, getQuizStats, recordAnswer } from '../storage.js';
+         getExamHistory, addExamRecord, addQuizStat, bestQuizScore, getQuizStats, recordAnswer, meta, saveMeta } from '../storage.js';
+
+// Tirage sans remise : un sac d'identifiants stocké dans meta, rempli à nouveau quand il se vide.
+const N4_LISTEN_ALL = [...N4_LISTENING, ...N4_LISTENING_EXTRA];
+function drawN4Listening(n){
+  const byId = new Map(N4_LISTEN_ALL.map(i => [i.id, i]));
+  let bag = (meta.n4ListenBag || []).filter(id => byId.has(id));
+  const out = [];
+  while(out.length < n){
+    if(!bag.length) bag = shuffle(N4_LISTEN_ALL.map(i => i.id)).filter(id => !out.includes(id));
+    out.push(bag.shift());
+  }
+  meta.n4ListenBag = bag; saveMeta(false);
+  return out.map(id => byId.get(id));
+}
 
 // Journal d'erreurs : une ligne par question de quiz JLPT (réussite ou faute).
 function logJlpt(key, ok, q, good, choices, explain, chosen, say){
@@ -571,16 +587,25 @@ function buildExamSection1(){
 function buildExamSection2(){
   // 35 questions de grammaire à trous ; s'il y a moins de 35 questions, la liste est cyclée.
   const gq = L().gquiz;
-  const pool = shuffle([...gq, ...shuffle(gq)]).slice(0,35);
-  return pool.map(g => {
+  const readingQs = jlptLevel === 'N4' ? buildReadingQuestions() : [];
+  const pool = shuffle([...gq, ...shuffle(gq)]).slice(0, 35 - readingQs.length);
+  const grammarQs = pool.map(g => {
     const sc = shuffleChoicePair(g.choices, g.choicesRomaji);
     return { kind:'grammar', q:g.q, qRomaji:g.qRomaji, jp:g.q.replace(/＿+/, g.ok), choices:sc.choices, choicesRomaji:sc.choicesRomaji, ok:g.ok, tag:g.ok, explanation:g.explanation };
   });
+  return [...grammarQs, ...readingQs];
+}
+// N4 : 4 passages tirés au hasard (8 à 12 questions), posés en fin de section 2 comme 読解 dans l'examen réel.
+function buildReadingQuestions(){
+  const passages = shuffle(READING_TEXTS_N4).slice(0, 4);
+  return passages.flatMap(t => t.questions.map(q => ({
+    kind:'reading', passage:{ title:t.title, kind:t.kind, lines:t.lines }, q:q.q, choices:shuffle([...q.choices]), ok:q.ok, tag:t.title, explanation:q.explanation,
+  })));
 }
 function buildExamSection3(){
   // N4 : vrais dialogues d'examen, entendus sans texte, question sur un détail.
   if(jlptLevel === 'N4'){
-    return shuffle(N4_LISTENING).slice(0,20).map(it=>({ kind:'dialogue', item:it, q:it.q, choices:shuffle([...it.choices]), ok:it.ok, tag:'Compréhension orale' }));
+    return drawN4Listening(20).map(it=>({ kind:'dialogue', item:it, q:it.q, choices:shuffle([...it.choices]), ok:it.ok, tag:'Compréhension orale' }));
   }
   // N5 : réplique affichée (jp + romaji) + lue par le TTS, puis question sur le sens
   const npcTurns = CONVERSATIONS.filter(c=>Array.isArray(c.turns)).flatMap(c=>c.turns.filter(t=>t.speaker==='npc' && t.jp && t.fr));
@@ -717,11 +742,11 @@ let n4Listen = null;
 function renderN4ListeningPanel(panel){
   if(!n4Listen){
     const best = bestQuizScore('listening-n4');
-    panel.innerHTML = `<div class="kana-rule-note"><b>${N4_LISTENING.length} écoutes au format de l'examen N4</b> : un dialogue entre deux personnes, puis une question sur un <b>détail</b> (heure, lieu, ce qu'il faut apporter, pourquoi…). Comme le jour J, le texte est caché : écoute d'abord, autant de fois que tu veux. Après ta réponse, tu vois la transcription et l'explication.</div>
+    panel.innerHTML = `<div class="kana-rule-note"><b>${N4_LISTEN_ALL.length} écoutes au format de l'examen N4</b> : un dialogue entre deux personnes, puis une question sur un <b>détail</b> (heure, lieu, ce qu'il faut apporter, pourquoi…). Comme le jour J, le texte est caché : écoute d'abord, autant de fois que tu veux. Après ta réponse, tu vois la transcription et l'explication.</div>
       ${best ? `<div class="kqd-best">Ton record : ${best.correct}/${best.total}</div>` : ''}
       <button class="continue-btn" id="n4ListenStart">🎧 Commencer (10 écoutes)</button>`;
     panel.querySelector('#n4ListenStart').addEventListener('click', ()=>{
-      n4Listen = { deck: shuffle(N4_LISTENING).slice(0,10), idx:0, correct:0 };
+      n4Listen = { deck: drawN4Listening(10), idx:0, correct:0 };
       renderN4ListeningPanel(panel);
     });
     return;
@@ -769,7 +794,7 @@ function renderN4ListeningPanel(panel){
 function renderExamSetup(panel){
   const weak = weakCategory();
   panel.innerHTML = `
-    <div class="kana-rule-note"><b>Examen blanc ${jlptLevel} complet</b>, fidèle au format réel : 3 sections chronométrées (${SECTION_ORDER.map(s=>L().minutes[s]).join(' + ')} min), 90 questions au total, réussite à ${L().passTotal}/180. Pendant l'examen, pas de correction immédiate — comme le vrai jour J. Le rapport final arrive à la fin. La section passe automatiquement soit quand le temps est écoulé, soit dès que tu as répondu à toutes les questions.</div>
+    <div class="kana-rule-note"><b>Examen blanc ${jlptLevel} complet</b>, fidèle au format réel : 3 sections chronométrées (${SECTION_ORDER.map(s=>L().minutes[s]).join(' + ')} min), 90 questions au total, réussite à ${L().passTotal}/180. ${jlptLevel === 'N4' ? 'La section 2 se termine par 4 textes de lecture (mails, avis, articles) avec leurs questions. ' : ''}Pendant l'examen, pas de correction immédiate — comme le vrai jour J. Le rapport final arrive à la fin. La section passe automatiquement soit quand le temps est écoulé, soit dès que tu as répondu à toutes les questions.</div>
     ${weak ? `<div class="weak-point-banner">📌 Point à surveiller : <b>${escapeHtml(weak.cat)}</b> (${Math.round(weak.ratio*100)}% de réussite jusqu'ici).</div>` : ''}
     <button class="continue-btn" id="jlptExamStart">📝 Commencer l'examen blanc</button>
   `;
@@ -778,7 +803,7 @@ function renderExamSetup(panel){
       sections: { Vocabulaire: buildExamSection1(), Grammaire: buildExamSection2(), Oral: buildExamSection3() },
       sectionIdx: 0, idx: 0, timerId:null, secondsLeft:0,
       results: { Vocabulaire:{correct:0,total:0}, Grammaire:{correct:0,total:0}, Oral:{correct:0,total:0} },
-      errors: [],
+      errors: [], reading: { correct:0, total:0 },
     };
     startExamSection(panel);
   });
@@ -818,7 +843,11 @@ function renderExamQuestion(panel){
   const meta = SECTION_META[sectionName];
 
   let bodyHtml = '';
-  if(card.kind === 'dialogue'){
+  if(card.kind === 'reading'){
+    bodyHtml = `<div class="exam-reading-box"><div class="jl-setting">📖 Lecture — ${escapeHtml(card.passage.kind)}</div>
+      ${card.passage.lines.map(l=>`<p class="exam-reading-line"><b>${escapeHtml(l.jp)}</b><span class="rj-inline">${escapeHtml(l.romaji)}</span></p>`).join('')}</div>
+      <div class="jq-question">${escapeHtml(card.q)}</div>`;
+  } else if(card.kind === 'dialogue'){
     bodyHtml = `<div class="exam-listen-box">
       <div class="jl-setting">🎧 ${escapeHtml(card.item.setting)}</div>
       <button class="listen-btn" id="examReplay">▶ Réécouter</button>
@@ -863,6 +892,7 @@ function renderExamQuestion(panel){
       const sec = examState.results[sectionName];
       sec.total++;
       if(ok) sec.correct++;
+      if(card.kind === 'reading'){ examState.reading.total++; if(ok) examState.reading.correct++; }
       else examState.errors.push({ section:sectionName, kind:card.kind, tag:card.tag, chosen:btn.dataset.choice, correct:card.ok, item:card.item });
       examState.idx++;
       renderExamQuestion(panel);
@@ -880,6 +910,8 @@ function topErrorTypes(errors){
       key = `Tu confonds souvent ${pair}`;
     } else if(e.kind === 'kanji'){
       key = `Lecture de kanji à revoir : ${e.tag}`;
+    } else if(e.kind === 'reading'){
+      key = `Lecture à retravailler : « ${e.tag} »`;
     } else if(e.kind === 'vocab'){
       key = `Vocabulaire à revoir : ${e.tag}`;
     } else {
@@ -903,7 +935,7 @@ function renderExamReport(panel){
   const topErrors = topErrorTypes(examState.errors);
   const missedDialogues = examState.errors.filter(e=>e.item);
 
-  const record = { date: new Date().toISOString(), level: jlptLevel, scores, total, passed, failedSections, topErrors };
+  const record = { date: new Date().toISOString(), level: jlptLevel, scores, total, passed, failedSections, topErrors, reading: examState.reading.total ? { ...examState.reading } : undefined };
   // Un examen blanc complet est une vraie session de travail : il doit compter dans la série.
   registerStudyActivity();
   // Comparaison avec la tentative précédente, AVANT que celle-ci ne soit sauvegardée —
@@ -917,6 +949,7 @@ function renderExamReport(panel){
       <div class="exam-score-grid">
         ${SECTION_ORDER.map(s=>`<div class="exam-score-cell ${scores[s].score60<PASS_SECTION?'weak':''}"><b>${s}</b><span>${scores[s].correct}/${scores[s].total} · ${scores[s].score60}/60</span></div>`).join('')}
       </div>
+      ${examState.reading.total ? `<div class="listen-reveal">📖 Dont lecture : <b>${examState.reading.correct}/${examState.reading.total}</b> (à ${Math.round(examState.reading.correct/examState.reading.total*100)} %). La lecture pèse ~30 % du score : vise 70 % ou plus.</div>` : ''}
       ${failedSections.length ? `<div class="listen-reveal">Section${failedSections.length>1?'s':''} sous le seuil (< 19/60) : <b>${failedSections.join(', ')}</b>${!passed && failedSections.length===0 ? ' — c\'est le score total qui manque.' : ''}</div>` : (!passed ? `<div class="listen-reveal">Toutes les sections sont au-dessus du seuil, mais le total (${total}/180) reste sous ${passTotal}.</div>` : '')}
       ${topErrors.length ? `<div class="exam-errors"><b>Top erreurs à retravailler :</b><ul class="tips-list">${topErrors.map(t=>`<li>${escapeHtml(t)}</li>`).join('')}</ul></div>` : ''}
       ${missedDialogues.length ? `<details class="exam-missed"><summary>🎧 Revoir les ${missedDialogues.length} écoute${missedDialogues.length>1?'s':''} ratée${missedDialogues.length>1?'s':''} (transcription + explication)</summary>${missedDialogues.map(e=>dialogueReviewHtml(e.item, e.chosen)).join('')}</details>` : ''}

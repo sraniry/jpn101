@@ -2,7 +2,7 @@ import { phrases, meta, getConvDone, getQuizStats } from '../storage.js';
 import { kanaPathState } from './kana.js';
 import { kanjiTodayStatus } from './kanji.js';
 import { CONVERSATIONS, CORE_SET } from '../../data/phrases.js';
-import { LESSONS } from '../../data/lessons.js';
+import { LESSONS, LESSONS_N4 } from '../../data/lessons.js';
 import { showView } from '../nav.js';
 import { escapeHtml } from '../util.js';
 import { BLOCKS, blockState, blockPct, daysLeft, fmtDay, img, GOAL_DATE } from '../goal.js';
@@ -16,7 +16,9 @@ export function pathSteps(){
   const S = meta.kanjiSrs || {};
   const radKnown = Object.keys(S).filter(x => x.startsWith('r:')).length;
   const kanjiKnown = Object.keys(S).filter(x => !x.startsWith('r:')).length;
-  const lessons = (meta.lessonsDone || []).length;
+  const lessonsDoneIds = meta.lessonsDone || [];
+  const lessons = LESSONS.filter(l => lessonsDoneIds.includes(l.id)).length;
+  const lessonsN4 = LESSONS_N4.filter(l => lessonsDoneIds.includes(l.id)).length;
   const begin = CONVERSATIONS.filter(c => c.id && c.id.startsWith('b-'));
   const convDone = getConvDone().filter(id => id.startsWith('b-')).length;
   const survival = phrases.filter(p => CORE_SET.has(p.jp) && p.reps > 0).length;
@@ -31,6 +33,7 @@ export function pathSteps(){
     { id: 'k100', icon: '漢', title: '100 premiers kanji', goal: 'Tu débloques « Mots que tu sais lire ».', crit: '100 kanji appris', done: Math.min(100, kanjiKnown), total: 100, min: '6 par jour', view: 'kanji' },
     { id: 'lire', icon: '🍜', title: 'Lire une carte, un panneau', goal: 'Tu lis un menu de ramen et un panneau de gare.', crit: '5 défis ou quiz de menus', done: Math.min(5, readTries), total: 5, min: '5 min/jour', view: 'menus' },
     { id: 'k296', icon: '📖', title: '296 kanji : niveau N5 + N4', goal: 'Les kanji des examens JLPT N5 et N4.', crit: '296 kanji appris', done: Math.min(296, kanjiKnown), total: 296, min: '6 par jour', view: 'kanji' },
+    { id: 'gram4', icon: '📗', title: 'Grammaire N4', goal: 'Potentiel, conditions, passif, causatif, keigo de base…', crit: LESSONS_N4.length + ' leçons N4', done: lessonsN4, total: LESSONS_N4.length, min: '1 leçon par jour', view: 'lessons' },
     { id: 'k2136', icon: '🏯', title: 'Les 2136 kanji', goal: 'Tout le japonais courant écrit.', crit: '2136 kanji appris', done: kanjiKnown, total: 2136, min: 'un an à 6/jour', view: 'kanji' },
   ];
 }

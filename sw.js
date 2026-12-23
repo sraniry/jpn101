@@ -1,4 +1,4 @@
-const CACHE = 'nihongo-v63';
+const CACHE = 'nihongo-v64';
 const ASSETS = [
   './',
   './index.html',
@@ -81,6 +81,11 @@ const ASSETS = [
   './data/ask-lexicon.js',
   './data/confusables.js',
   './data/reading-texts.js',
+  './data/reading-texts-n4.js',
+  './data/jlpt-n4-vocab-extra.js',
+  './data/jlpt-n4-grammar-extra.js',
+  './data/jlpt-n4-listening-extra.js',
+  './data/lessons-n4.js',
   './manifest.json',
   './icon-192.png',
   './icon-512.png',

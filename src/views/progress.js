@@ -4,7 +4,7 @@ import { kanaPathState } from './kana.js';
 import { CONVERSATIONS } from '../../data/phrases.js';
 import { badgesHtml } from '../badges.js';
 import { speak } from '../tts.js';
-import { LESSONS } from '../../data/lessons.js';
+import { LESSONS_ALL as LESSONS } from '../../data/lessons.js';
 import { showView } from '../nav.js';
 import { escapeHtml } from '../util.js';
 import { levelBoxAsync } from './menus.js';

@@ -192,3 +192,7 @@ export const N4_GRAMMAR_QUIZ = [
   { q:'雨が降って＿、行きます。', qRomaji:'Ame ga futte ___, ikimasu.', choices:['も','は','から','ので'], choicesRomaji:['mo','wa','kara','node'], ok:'も', explanation:'〜ても = « même si ». J\'irai même s\'il pleut.' },
   { q:'バスはもうすぐ来る＿＿です。', qRomaji:'Basu wa mou sugu kuru ___ desu.', choices:['はず','つもり','ため','ほう'], choicesRomaji:['hazu','tsumori','tame','hou'], ok:'はず', explanation:'〜はずです = « normalement, ça devrait… ». On déduit à partir de ce qu\'on sait (les horaires).' },
 ];
+
+import { N4_GRAMMAR_EXTRA, N4_GRAMMAR_QUIZ_EXTRA } from './jlpt-n4-grammar-extra.js';
+N4_GRAMMAR.push(...N4_GRAMMAR_EXTRA);
+N4_GRAMMAR_QUIZ.push(...N4_GRAMMAR_QUIZ_EXTRA);
