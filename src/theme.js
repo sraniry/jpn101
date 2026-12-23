@@ -1,9 +1,9 @@
-// Thème : auto (suit le système), clair ou sombre. Choix gardé dans localStorage « theme ».
+// Thème : clair par défaut ; « auto » (suit le système) et « sombre » sont des options dans Moi. Choix gardé dans localStorage « theme ».
 const KEY = 'theme';
 const mq = window.matchMedia ? matchMedia('(prefers-color-scheme: dark)') : null;
 const COLORS = { dark: '#1B1814', light: '#3d4a5c' };
 
-export const getTheme = () => { const t = localStorage.getItem(KEY); return t === 'dark' || t === 'light' ? t : 'auto'; };
+export const getTheme = () => { const t = localStorage.getItem(KEY); return t === 'dark' || t === 'auto' ? t : 'light'; };
 
 function apply(){
   const mode = getTheme();
@@ -21,11 +21,11 @@ export function initTheme(){
 }
 
 export function setTheme(mode){
-  if(mode === 'dark' || mode === 'light') localStorage.setItem(KEY, mode); else localStorage.removeItem(KEY);
+  localStorage.setItem(KEY, mode === 'dark' || mode === 'auto' ? mode : 'light');
   apply();
 }
 
-const CHOICES = [['auto', 'Auto'], ['light', 'Clair'], ['dark', 'Sombre']];
+const CHOICES = [['light', 'Clair'], ['dark', 'Sombre'], ['auto', 'Auto']];
 export function themeToggleHtml(){
   const cur = getTheme();
   return `<div class="theme-toggle" role="radiogroup" aria-label="Thème de l'appli"><span class="tt-label">Thème</span>${CHOICES.map(([v, l]) =>

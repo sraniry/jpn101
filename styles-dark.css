@@ -1,6 +1,5 @@
 /* ===== Thème sombre chaud (généré depuis styles*.css, puis retouché à la main) =====
    Actif quand <html data-theme="dark"> (voir src/theme.js : auto / clair / sombre). */
-@media (prefers-color-scheme: dark){ html:not([data-theme]){ background:#1B1814; color-scheme:dark; } }
 html[data-theme='dark']{
   color-scheme:dark;
   --bg:#1B1814; --paper:#25211B; --ink:#F2EBDD;
