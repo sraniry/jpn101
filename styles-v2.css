@@ -195,3 +195,24 @@ nav.tabs button.active{ background:var(--indigo-deep); border-color:var(--indigo
 .hub-grid > :nth-child(4), .path-list > :nth-child(4), .today-steps > :nth-child(4){ animation-delay:.15s; }
 .hub-grid > :nth-child(n+5), .path-list > :nth-child(n+5), .today-steps > :nth-child(n+5){ animation-delay:.2s; }
 @media (prefers-reduced-motion: reduce){ .hub-grid > *, .path-list > *, .today-steps > *, .route-stop{ animation:none; } }
+
+/* ===== Étape 5 : écrans de fin, cartes d'apprentissage ===== */
+.conv-done{ text-align:center; padding:26px 18px 22px; background:radial-gradient(circle at 50% 0%,#fff3e4 0%,#fff 62%); border:2px solid #f1deac; border-radius:var(--r-card); box-shadow:var(--lift); }
+.conv-done h3{ font-family:var(--font-ui)!important; font-size:30px; font-weight:900; margin:6px 0 8px; }
+.done-fox{ display:flex; justify-content:center; margin-bottom:4px; animation:foxin .7s cubic-bezier(.3,1.5,.5,1) both; filter:drop-shadow(0 8px 8px rgba(163,53,29,.2)); }
+@keyframes foxin{ 0%{ transform:translateY(24px) scale(.6); opacity:0; } 100%{ transform:none; opacity:1; } }
+.conv-done .stamp{ animation:stamp .5s .25s cubic-bezier(.3,1.7,.5,1) both; }
+@keyframes stamp{ 0%{ transform:scale(2.4) rotate(-14deg); opacity:0; } 100%{ transform:scale(1) rotate(-4deg); opacity:1; } }
+@media (prefers-reduced-motion: reduce){ .done-fox, .conv-done .stamp{ animation:none; } }
+
+/* Carte d'apprentissage kanji : glyphe sur médaillon, blocs colorés par rôle */
+.kj-card .kj-glyph{ display:flex; align-items:center; justify-content:center; width:172px; height:172px; margin:2px auto 8px; border-radius:50%; background:radial-gradient(circle at 35% 30%,#fff 0%,#fdecd2 100%); border:3px solid #f1deac; box-shadow:0 10px 24px -10px rgba(154,107,12,.45), inset 0 -6px 14px rgba(232,177,58,.18); }
+.kj-card :has(> .kj-slabel){ background:#fff; border:2px solid var(--line-soft); border-left:6px solid var(--kanji); border-radius:16px; padding:12px 14px; margin:12px 0; box-shadow:0 2px 0 rgba(28,45,79,.05); }
+.kj-card .kj-slabel{ font-family:var(--font-ui); font-weight:900; color:var(--kanji); letter-spacing:.6px; }
+.kj-story{ border-left:6px solid var(--coin); background:var(--coin-soft); border-radius:16px; }
+.kj-chip{ border:2px solid var(--line-soft); background:#fff; border-radius:14px; box-shadow:0 2px 0 var(--line-soft); }
+.kj-chip.is-known{ background:var(--ok-soft); border-color:#bcd9bd; }
+.kj-audio, .conv-listen, .bubble-audio{ background:var(--kanji-soft); border:2px solid #cbd8ee; color:var(--kanji); border-radius:99px; transition:transform .1s; }
+.kj-audio:active{ transform:scale(.92); }
+/* Barre de séance : plus épaisse, remplie en vert */
+.today-track{ height:12px; }
