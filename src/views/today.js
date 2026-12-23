@@ -1,5 +1,6 @@
 import { phrases, meta, saveMeta, todayStr, planToday, getConvDone, openMistakes, getQuizStats, graceAvailable } from '../storage.js';
 import { predictChip } from '../predict.js';
+import { jpView, jpStep } from '../jplabels.js';
 import { sessionBilanHtml, totalXp, levelOf } from '../xp.js';
 import { fx, petals } from '../feedback.js';
 import { kitsune } from '../mascot.js';
@@ -200,6 +201,7 @@ export function renderToday(){
     html += `<div class="today-step ${isDone?'is-done':''}" data-view="${st.view}" data-step="${id}" style="--ph:url(${img(st.img)})">
     <div class="ts-check">${num}</div>
     <div class="ts-body">
+      <div class="ts-jp">${id === 'challenge' ? jpStep(id) : jpView(st.view)}</div>
       <div class="ts-title"><span class="ts-icon">${ico(st.icon)}</span>${title}<span class="ts-time">${st.time}</span></div>
       <div class="ts-desc">${st.desc}</div>
       <div class="ts-why">${st.why}</div>

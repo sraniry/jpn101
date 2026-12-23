@@ -1,3 +1,4 @@
+import { jpView } from './jplabels.js';
 // ---------- Navigation : 5 entrées (Aujourd'hui · Parcours · Apprendre · Parler · Moi) + écrans enfants ----------
 // Les écrans « enfants » (kana, kanji, menus…) gardent leur section, mais s'ouvrent depuis un hub et
 // affichent un bouton « ← retour ». L'historique du navigateur est utilisé : le geste « retour »
@@ -37,7 +38,7 @@ export function showView(view, opts = {}){
     if(!bar){ bar = document.createElement('div'); bar.className = 'subbar'; sec.insertBefore(bar, sec.firstChild); }
     const par = PARENT[view];
     bar.style.setProperty('--ph', `url(img/${SECTION_IMG[view] || 'torii'}.jpg)`);
-    bar.innerHTML = `<button type="button" class="subbar-back" aria-label="Retour">← ${({ learn: 'Apprendre', speak: 'Parler', me: 'Moi' })[par]}</button><span class="subbar-title">${TITLES[view] || ''}</span>`;
+    bar.innerHTML = `<button type="button" class="subbar-back" aria-label="Retour">← ${({ learn: 'Apprendre', speak: 'Parler', me: 'Moi' })[par]}</button><span class="subbar-title">${jpView(view)}${TITLES[view] || ''}</span>`;
     bar.querySelector('button').addEventListener('click', () => showView(par));
   } else if(bar){ bar.remove(); }
   current = view;

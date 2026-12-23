@@ -478,3 +478,18 @@ nav.tabs button.active{ background:var(--indigo-deep); border-color:var(--indigo
 .kj-freq-leg .on{ color:var(--c-kanji-deep,#14306E); } .kj-freq-leg .kun{ color:#A8480A; }
 .kj-freq-leg .on::before{ background:var(--c-kanji,#2E5BBA); } .kj-freq-leg .kun::before{ background:var(--c-streak,#FF7A1A); }
 .kj-freq-src{ display:block; color:var(--muted,#6b6257); margin-top:2px; }
+
+/* ===== Étiquettes japonaises au-dessus du français (kanji + romaji) ===== */
+.jp-label{ display:flex; align-items:baseline; gap:6px; line-height:1.15; margin-bottom:2px; }
+.jp-k{ font-family:'Shippori Mincho','Hiragino Mincho ProN',serif; font-weight:700; font-size:1.05em; color:var(--skill-deep,var(--brand-deep,#8F2A1A)); letter-spacing:.03em; }
+.jp-label .rj-inline{ font-size:.78em; font-weight:600; color:var(--muted,#6b6257); }
+.hub-txt .jp-label{ font-size:13px; }
+.subbar-title .jp-label{ font-size:13px; opacity:.95; }
+.subbar-title .jp-label .jp-k, .subbar-title .jp-label .rj-inline{ color:#fff; }
+.ts-jp{ font-size:12.5px; margin-bottom:1px; }
+.tab-jp{ display:flex; flex-direction:column; align-items:center; font-family:'Shippori Mincho','Hiragino Mincho ProN',serif; font-weight:700; font-size:11px; line-height:1.1; opacity:.85; }
+.tab-jp small{ font-family:var(--font-ui,inherit); font-size:8.5px; font-weight:600; }
+nav.tabs button > span:last-child{ display:flex; flex-direction:column; align-items:center; gap:0; }
+@media (min-width:681px){ .tab-jp{ flex-direction:row; gap:5px; align-items:baseline; font-size:12px; } .tab-jp small{ font-size:10px; } nav.tabs button > span:last-child{ flex-direction:row; flex-wrap:wrap; justify-content:center; gap:5px; } }
+nav.tabs .tab-jp, nav.tabs .tab-jp small, nav.tabs .tab-jp .rj-inline{ color:inherit; }
+nav.tabs button.active .tab-jp{ opacity:1; }
