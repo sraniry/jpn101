@@ -1,4 +1,4 @@
-const CACHE = 'nihongo-v69';
+const CACHE = 'nihongo-v70';
 const ASSETS = [
   './',
   './index.html',
@@ -6,6 +6,7 @@ const ASSETS = [
   './styles-v2.css',
   './styles-features.css',
   './styles-icons.css',
+  './styles-dark.css',
   './src/icons.js',
   './src/theme.js',
   './src/mascot.js',

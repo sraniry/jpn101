@@ -6,6 +6,7 @@ import { LESSONS_ALL as LESSONS } from '../../data/lessons.js';
 import { showView } from '../nav.js';
 import { escapeHtml } from '../util.js';
 import { fxEnabled, setFx, fx } from '../feedback.js';
+import { themeToggleHtml, wireThemeToggle } from '../theme.js';
 import { ico } from '../icons.js';
 
 // ---------- Hubs : trois grandes entrées qui regroupent les écrans ----------
@@ -75,4 +76,5 @@ export function renderMeHub(){
   area.querySelector('[data-go-link]').addEventListener('click', () => showView('add'));
   area.insertAdjacentHTML('beforeend', `<label class="fx-toggle"><input type="checkbox" id="fxOn" ${fxEnabled() ? 'checked' : ''}> <span>Sons, vibrations et pétales de sakura</span></label>`);
   area.querySelector('#fxOn').addEventListener('change', e => { setFx(e.target.checked); if(e.target.checked) fx('ok'); });
+  area.insertAdjacentHTML('beforeend', themeToggleHtml()); wireThemeToggle(area);
 }

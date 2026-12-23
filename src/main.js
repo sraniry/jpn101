@@ -1,5 +1,7 @@
 if('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(()=>{});
 import './polish.js';
+import { initTheme } from './theme.js';
+initTheme();
 import { injectSprite } from './icons.js';
 injectSprite();
 import { loadAll, meta, getDueAll, getReviewDue, updateStreak, migrateLegacyStores } from './storage.js';
