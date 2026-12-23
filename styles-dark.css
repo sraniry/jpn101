@@ -630,3 +630,39 @@ html[data-theme='dark'] .today-step .ts-go, html[data-theme='dark'] .rate-row bu
 html[data-theme='dark'] .today-step .ts-go{ background:rgba(0,0,0,.55); }
 html[data-theme='dark'] .conv-done{ background:radial-gradient(circle at 50% 0%,#3a2a1a 0%,#25211B 62%); border-color:#5a4520; }
 html[data-theme='dark'] .flashcard{ background:linear-gradient(160deg,#2b251d 0%,#33281c 100%); border-color:rgba(242,235,221,.14); }
+
+/* ===== Harmonie sombre : UNE famille chaude (charbon brun + crème), accents rares ===== */
+html[data-theme='dark']{
+  --bg:#17140F; --paper:#1F1B15; --ink:#F2EBDD;
+  --s1:#1F1B15; --s2:#292419; --s3:#322C21; --muted:#BDB3A3;
+  --line:rgba(242,235,221,.11); --line-soft:rgba(242,235,221,.07);
+}
+html[data-theme='dark'] body, html[data-theme='dark'] .app{ background:#17140F!important; background-image:none!important; }
+html[data-theme='dark'] .panel, html[data-theme='dark'] .view{ background:var(--s1)!important; border-color:var(--line)!important; outline:none!important; }
+html[data-theme='dark'] .view:focus, html[data-theme='dark'] .panel:focus{ outline:none!important; }
+/* Accueil : carte héros sobre, plus de brun orangé ni de gris froid */
+html[data-theme='dark'] .hero{ background:var(--s2)!important; border:1px solid var(--line)!important; box-shadow:0 14px 30px -18px rgba(0,0,0,.8)!important; }
+html[data-theme='dark'] .hero-hello{ color:#F2EBDD!important; }
+html[data-theme='dark'] .hero-sub{ color:var(--muted)!important; }
+html[data-theme='dark'] .hero-photo{ background:linear-gradient(0deg,rgba(23,20,15,.88) 0%,rgba(23,20,15,.15) 65%), var(--ph) center 40%/cover!important; }
+html[data-theme='dark'] .stat-chip, html[data-theme='dark'] .hero-meta span{ background:var(--s3)!important; color:var(--muted)!important; border:1px solid var(--line)!important; }
+html[data-theme='dark'] .stat-chip b{ color:#F2EBDD!important; }
+html[data-theme='dark'] .stat-streak span, html[data-theme='dark'] .stat-streak b{ color:#FFB37A!important; }
+html[data-theme='dark'] .stat-xp span{ color:#FFD36B!important; }
+html[data-theme='dark'] .resume-banner{ background:var(--s2)!important; border:1px solid var(--line)!important; color:#F2EBDD!important; }
+/* Navigation : même famille, actif en vermillon (la seule couleur d'action) */
+html[data-theme='dark'] nav.tabs button{ background:var(--s2)!important; border-color:var(--line)!important; color:var(--muted)!important; box-shadow:none!important; }
+html[data-theme='dark'] nav.tabs button.active{ background:#5A2416!important; border-color:#D63D22!important; color:#FFE9E2!important; box-shadow:0 3px 0 #2E110A!important; }
+@media (max-width:680px){ html[data-theme='dark'] nav.tabs{ background:rgba(23,20,15,.94)!important; border-top:1px solid var(--line)!important; } html[data-theme='dark'] nav.tabs button{ background:transparent!important; border:0!important; } html[data-theme='dark'] nav.tabs button.active{ background:rgba(214,61,34,.18)!important; color:#FF9C86!important; box-shadow:none!important; } }
+/* Cartes d'étapes, hubs, encarts : surfaces tonales, filet de couleur = seul accent */
+html[data-theme='dark'] .today-step, html[data-theme='dark'] .hub-card, html[data-theme='dark'] .kana-path-item, html[data-theme='dark'] .conv-pick, html[data-theme='dark'] .path-btn{ background:var(--s2)!important; border-color:var(--line)!important; }
+html[data-theme='dark'] .rate-row button, html[data-theme='dark'] .kqc-btn{ color:#F2EBDD; }
+html[data-theme='dark'] .kqc-btn{ background:var(--s2)!important; border-color:var(--line)!important; }
+html[data-theme='dark'] .subbar-title, html[data-theme='dark'] .hero h1{ color:#fff!important; }
+html[data-theme='dark'] .noren-strip{ filter:saturate(.8) brightness(.9); }
+html[data-theme='dark'] .tgp-label, html[data-theme='dark'] .today-goal-progress, html[data-theme='dark'] .today-goal-progress *{ color:var(--muted)!important; }
+html[data-theme='dark'] .tgp-bar, html[data-theme='dark'] .tgp-track, html[data-theme='dark'] .today-track{ background:rgba(242,235,221,.10)!important; }
+html[data-theme='dark'] .goal-ring .gr-bg, html[data-theme='dark'] .goal-ring circle:first-child{ stroke:rgba(242,235,221,.14)!important; }
+html[data-theme='dark'] .goal-ring{ background:transparent!important; }
+html[data-theme='dark'] h2, html[data-theme='dark'] .today-head, html[data-theme='dark'] .section-title{ color:#F2EBDD!important; }
+html[data-theme='dark'] .tgp-val{ color:var(--muted)!important; }
