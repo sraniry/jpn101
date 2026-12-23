@@ -27,6 +27,7 @@ export function addXp(action, n = 1){
   const pts = (XP_TABLE[action] || 0) * n;
   if(!pts) return;
   log.xp = (log.xp || 0) + pts;
+  meta.xpTotal = (meta.xpTotal || 0) + pts;
   log.details[action] = (log.details[action] || 0) + n;
   // Nettoyage : on garde seulement les 90 derniers jours pour éviter de gonfler meta.
   const keys = Object.keys(meta.xpLog).sort();

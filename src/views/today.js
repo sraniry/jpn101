@@ -1,5 +1,6 @@
 import { phrases, meta, saveMeta, todayStr, planToday, getConvDone, openMistakes, getQuizStats } from '../storage.js';
-import { sessionBilanHtml } from '../xp.js';
+import { sessionBilanHtml, totalXp } from '../xp.js';
+import { kitsune } from '../mascot.js';
 import { LESSONS } from '../../data/lessons.js';
 import { CONVERSATIONS } from '../../data/phrases.js';
 import { KANA_LESSONS, kanaPathState } from './kana.js';
@@ -122,19 +123,31 @@ export function renderToday(){
   const gap = meta.lastStudyDate ? Math.round((new Date(todayStr()) - new Date(meta.lastStudyDate)) / 86400000) : 0;
   const dueDetail = [dc.kanji ? `${dc.kanji} kanji` : '', dc.phrases ? `${dc.phrases} phrase${dc.phrases > 1 ? 's' : ''}` : ''].filter(Boolean).join(' + ');
   let html = gap >= 2 ? `<div class="resume-banner" role="status">👋 <b>Content de te revoir !</b> Dernière séance il y a ${gap} jours : ce n'est pas grave. ${dc.total ? `${dueDetail} à revoir : commence par là, doucement.` : 'Reprends avec une petite séance de 10 minutes.'}</div>` : '';
-  html += `<div class="today-head">
-    <h3>${doneCount === total ? '🎉 Programme du jour terminé !' : `Programme du jour — ${doneCount}/${total} étapes`}</h3>
-    <p>~${mins} minutes, dans l'ordre. La régularité bat l'intensité : mieux vaut un peu chaque jour que 3 h le dimanche.</p>
-    <div class="today-track"><div class="today-track-fill" style="width:${(doneCount/total)*100}%"></div></div>
-  </div>`;
   const kanaP = Math.round((kana.done / Math.max(kana.total, 1)) * 100);
   const kanjiP = Math.round((kj.learnedTotal / 2136) * 100);
-  html += `<div class="today-global-progress">
-    <div class="tgp-row"><span class="tgp-label">Kana</span><div class="tgp-track"><div class="tgp-fill" style="width:${kanaP}%"></div></div><span class="tgp-val">${kana.done}/${kana.total}</span></div>
-    <div class="tgp-row"><span class="tgp-label">Kanji</span><div class="tgp-track"><div class="tgp-fill tgp-kanji" style="width:${kanjiP}%"></div></div><span class="tgp-val">${kj.learnedTotal}/2136</span></div>
-  </div>`;
-  const tip = tipOfTheDay();
-  html += `<div class="tip-today"><span class="kj-slabel">💡 Astuce de prof du jour</span>${escapeHtml(tip.text)} <button type="button" class="kj-link" id="tipMore">Plus d'astuces</button></div><div class="today-steps">`;
+  const xp = Math.max(meta.xpTotal || 0, totalXp());
+  const level = 1 + Math.floor(Math.sqrt(xp / 40)), lvFrom = 40 * (level - 1) ** 2, lvTo = 40 * level ** 2;
+  const lvP = Math.round(((xp - lvFrom) / (lvTo - lvFrom)) * 100);
+  const streak = meta.streak || 0;
+  const ring = 2 * Math.PI * 26, ringOff = ring * (1 - doneCount / total);
+  const mood = doneCount === total ? 'happy' : (gap >= 2 ? 'sleepy' : 'neutral');
+  const left = total - doneCount;
+  const hello = doneCount === total ? 'Journée terminée. Bravo !' : (doneCount === 0 ? (gap >= 2 ? 'Content de te revoir.' : 'Prête pour aujourd\'hui ?') : `Encore ${left} étape${left > 1 ? 's' : ''}.`);
+  const sub = doneCount === total ? 'Reviens demain : la série continue.' : `~${mins} min au total. Un peu chaque jour vaut mieux que 3 h le dimanche.`;
+  html += `<section class="hero" aria-label="Ton résumé du jour">
+    <div class="hero-top"><div class="hero-mascot">${kitsune(mood, 76)}</div>
+      <div><p class="hero-hello">${hello}</p><p class="hero-sub">${sub}</p></div></div>
+    <div class="hero-stats">
+      <div class="stat-chip stat-streak"><span>🔥 Série</span><b>${streak} jour${streak > 1 ? 's' : ''}</b></div>
+      <div class="stat-chip stat-xp"><span>⭐ Niveau ${level}</span><div class="xp-bar" title="${xp} points"><span style="width:${Math.max(4, lvP)}%"></span></div></div>
+      <div class="goal-ring" role="img" aria-label="${doneCount} étapes sur ${total}"><svg width="64" height="64" viewBox="0 0 64 64"><circle class="gr-bg" cx="32" cy="32" r="26" fill="none" stroke-width="8"/><circle class="gr-fg" cx="32" cy="32" r="26" fill="none" stroke-width="8" stroke-linecap="round" stroke-dasharray="${ring.toFixed(1)}" stroke-dashoffset="${ringOff.toFixed(1)}"/></svg><span>${doneCount}/${total}</span></div>
+    </div>
+    <button type="button" class="btn-primary hero-cta" id="heroGo">${doneCount === total ? 'Prendre le bonus' : (doneCount === 0 ? 'Commencer' : 'Continuer')} →</button>
+    <div class="hero-bars">
+      <div class="tgp-row"><span class="tgp-label">Kana</span><div class="tgp-track"><div class="tgp-fill" style="width:${kanaP}%"></div></div><span class="tgp-val">${kana.done}/${kana.total}</span></div>
+      <div class="tgp-row"><span class="tgp-label">Kanji</span><div class="tgp-track"><div class="tgp-fill tgp-kanji" style="width:${kanjiP}%"></div></div><span class="tgp-val">${kj.learnedTotal}/2136</span></div>
+    </div></section>`;
+  html += `<div class="today-head"><h3>Programme du jour</h3><div class="today-track"><div class="today-track-fill" style="width:${(doneCount/total)*100}%"></div></div></div><div class="today-steps">`;
 
   const STEP = {};
   STEP.kana = { view: 'kana', icon: 'あ', title: 'Kana du jour', time: '~10 min', desc: kanaLabel,
@@ -200,10 +213,18 @@ export function renderToday(){
     <div class="ts-why">${bonus.why}</div>
     <span class="ts-go">Y aller →</span>
   </div>`;
+  const tip = tipOfTheDay();
+  html += `<div class="tip-today section-gap"><span class="kj-slabel">💡 Astuce de prof du jour</span>${escapeHtml(tip.text)} <button type="button" class="kj-link" id="tipMore">Plus d'astuces</button></div>`;
   html += reminderHtml();
   area.innerHTML = html;
   const tm = area.querySelector('#tipMore'); if(tm) tm.addEventListener('click', () => showView('tips'));
   wireReminder(area);
+  const goBtn = area.querySelector('#heroGo');
+  if(goBtn) goBtn.addEventListener('click', () => {
+    const nextId = planIds.find(id => !flagOf[id]);
+    const target = nextId === 'conv' ? area.querySelector('.today-conv-pick') : (nextId ? area.querySelector(`.today-step[data-step="${nextId}"]`) : area.querySelector('.today-bonus-step'));
+    if(target) target.click();
+  });
   const bonusEl = area.querySelector('.today-bonus-step');
   if(bonusEl) bonusEl.addEventListener('click', ()=>{ if(bonus.view==='jlpt') import('./jlpt.js').then(m=>{ m.setJlptLevel(bonus.level || 'N5'); gotoTab('jlpt'); }); else gotoTab(bonusEl.dataset.view); });
   // Étapes à une seule cible : toute la carte est cliquable (touche Entrée / Espace gérée par main.js).

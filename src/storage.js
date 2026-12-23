@@ -382,7 +382,7 @@ export function sanitizeState(ph, me){
 
   me = obj(me); const o = {};
   // ----- nombres / chaînes simples
-  ['streak', 'minutes', 'dailyLimit', 'lastModified', 'newIntroducedCount'].forEach(k => { if(k in me) o[k] = num(me[k]); });
+  ['streak', 'minutes', 'dailyLimit', 'lastModified', 'newIntroducedCount', 'xpTotal'].forEach(k => { if(k in me) o[k] = num(me[k]); });
   ['lastStudyDate', 'newIntroducedDate', 'dailyProgramCelebrated', 'radDoneOn'].forEach(k => { if(k in me) o[k] = date(me[k]) || null; });
   ['goal', 'level', 'kanjiPhase'].forEach(k => { if(k in me) o[k] = str(me[k], 20); });
   ['onboarded', 'reviewReadMode'].forEach(k => { if(k in me) o[k] = !!me[k]; });
