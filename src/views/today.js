@@ -1,4 +1,5 @@
-import { phrases, meta, saveMeta, todayStr, planToday, getConvDone, openMistakes, getQuizStats } from '../storage.js';
+import { phrases, meta, saveMeta, todayStr, planToday, getConvDone, openMistakes, getQuizStats, graceAvailable } from '../storage.js';
+import { predictChip } from '../predict.js';
 import { sessionBilanHtml, totalXp, levelOf } from '../xp.js';
 import { fx, petals } from '../feedback.js';
 import { kitsune } from '../mascot.js';
@@ -143,8 +144,9 @@ export function renderToday(){
       <div class="hp-place"><small>${escapeHtml(blk.place)}</small><b>${escapeHtml(blk.title)}</b><div class="hp-bar"><span style="width:${Math.max(3, blockPct(blk))}%"></span></div></div></div>
     <div class="hero-top"><div class="hero-mascot">${kitsune(mood, 76)}</div>
       <div><p class="hero-hello">${hello}</p><p class="hero-sub">${sub}</p></div></div>
+    <div class="hero-meta"><span>${escapeHtml(predictChip())}</span>${meta.studyWhen ? `<span>Ta séance : ${escapeHtml(meta.studyWhen.toLowerCase())}${meta.studyTime ? ' · ' + escapeHtml(meta.studyTime) : ''}</span>` : ''}</div>
     <div class="hero-stats">
-      <div class="stat-chip stat-streak"><span>🔥 Série</span><b>${streak} jour${streak > 1 ? 's' : ''}</b></div>
+      <div class="stat-chip stat-streak"><span>🔥 Série</span><b>${streak} jour${streak > 1 ? 's' : ''}</b><small>${graceAvailable() ? '🧊 Gel dispo' : 'Gel utilisé cette semaine'}</small></div>
       <div class="stat-chip stat-xp"><span>⭐ Niveau ${level}</span><div class="xp-bar" title="${xp} points"><span style="width:${Math.max(4, lvP)}%"></span></div></div>
       <div class="goal-ring" role="img" aria-label="${doneCount} étapes sur ${total}"><svg width="64" height="64" viewBox="0 0 64 64"><circle class="gr-bg" cx="32" cy="32" r="26" fill="none" stroke-width="8"/><circle class="gr-fg" cx="32" cy="32" r="26" fill="none" stroke-width="8" stroke-linecap="round" stroke-dasharray="${ring.toFixed(1)}" stroke-dashoffset="${ringOff.toFixed(1)}"/></svg><span>${doneCount}/${total}</span></div>
     </div>

@@ -95,6 +95,7 @@ function weekMonday(){
   return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`;
 }
 function canUseGrace(){ return !meta.graceUsed || meta.graceUsed !== weekMonday(); }
+export function graceAvailable(){ return canUseGrace(); }
 function useGrace(){ meta.graceUsed = weekMonday(); }
 
 export function updateStreak(){
@@ -386,7 +387,7 @@ export function sanitizeState(ph, me){
   // ----- nombres / chaînes simples
   ['streak', 'minutes', 'dailyLimit', 'lastModified', 'newIntroducedCount', 'xpTotal'].forEach(k => { if(k in me) o[k] = num(me[k]); });
   ['lastStudyDate', 'newIntroducedDate', 'dailyProgramCelebrated', 'radDoneOn'].forEach(k => { if(k in me) o[k] = date(me[k]) || null; });
-  ['goal', 'level', 'kanjiPhase'].forEach(k => { if(k in me) o[k] = str(me[k], 20); });
+  ['goal', 'level', 'kanjiPhase', 'studyWhen', 'studyTime'].forEach(k => { if(k in me) o[k] = str(me[k], 20); });
   ['onboarded', 'reviewReadMode'].forEach(k => { if(k in me) o[k] = !!me[k]; });
   if('kanjiCfg' in me){ const c = obj(me.kanjiCfg); o.kanjiCfg = { perDay: Math.min(30, Math.max(1, int(c.perDay, 6))), radPerDay: Math.min(30, Math.max(1, int(c.radPerDay, 8))) }; }
   // ----- listes de textes

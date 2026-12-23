@@ -6,9 +6,10 @@ import { showView } from '../nav.js';
 import { escapeHtml } from '../util.js';
 
 // ---------- Accueil en 3 étapes (une seule fois) ----------
-const GOALS = [['kyoto', '🏯', 'Vivre à Kyoto au quotidien'], ['lire', '🍜', 'Lire kanji et menus'], ['jlpt', '🎓', 'Préparer le JLPT'], ['tout', '🌸', 'Un peu de tout']];
+const GOALS = [['kyoto', '🏯', 'Vivre à Kyoto au quotidien'], ['lire', '🍜', 'Lire kanji et menus'], ['jlpt', '🎓', 'JLPT N4 fin avril'], ['tout', '🌸', 'Un peu de tout']];
 const LEVELS = [['zero', 'Je pars de zéro'], ['kana', 'Je connais les kana'], ['kanji', 'J\'ai déjà quelques kanji']];
 const TIMES = [[10, '10 min'], [20, '20 min'], [45, '45 min']];
+const WHEN = ['Matin', 'Midi', 'Soir', 'Avant de dormir'];
 
 // Mini-test de 20 kana (hiragana et katakana mêlés) pour valider le parcours de ceux qui savent déjà lire.
 function makeTest(){
@@ -29,7 +30,7 @@ export function reopenOnboarding(){ show(); }
 
 function show(){
   const box = document.getElementById('onboarding'); if(!box) return;
-  const st = { step: 1, goal: meta.goal || 'kyoto', level: 'zero', minutes: meta.minutes || 20, romaji: true };
+  const st = { step: 1, goal: meta.goal || 'kyoto', level: 'zero', minutes: meta.minutes || 20, romaji: true, when: meta.studyWhen || '', time: meta.studyTime || '' };
   box.hidden = false;
   // Le reste de la page devient inerte (clavier, lecteur d'écran) tant que l'accueil est ouvert.
   const others = [...document.body.children].filter(el => el !== box && !['SCRIPT', 'STYLE', 'LINK'].includes(el.tagName));
@@ -55,6 +56,8 @@ function show(){
       body = `<h2>Ton niveau et ton temps</h2><p><b>Où en es-tu ?</b></p>
         <div class="ob-choices">${LEVELS.map(([id, l]) => `<button type="button" class="ob-choice ${st.level === id ? 'on' : ''}" aria-pressed="${st.level === id}" data-level="${id}">${escapeHtml(l)}</button>`).join('')}</div>
         <p><b>Combien de temps par jour ?</b></p><div class="ob-choices row">${TIMES.map(([m, l]) => `<button type="button" class="ob-choice ${st.minutes === m ? 'on' : ''}" aria-pressed="${st.minutes === m}" data-min="${m}">${l}</button>`).join('')}</div>
+        <p class="ob-when"><b>Quand étudieras-tu demain ?</b></p><div class="ob-choices row">${WHEN.map(w => `<button type="button" class="ob-choice ${st.when === w ? 'on' : ''}" aria-pressed="${st.when === w}" data-when="${w}">${w}</button>`).join('')}</div>
+        <label class="ob-time">Heure (facultatif) <input type="time" id="obTime" value="${escapeHtml(st.time)}"></label>
         <label class="ob-check"><input type="checkbox" id="obRomaji" ${st.romaji ? 'checked' : ''}> Afficher le romaji (lettres latines) sous le japonais</label>`;
     } else if(st.step === 4){
       const T = st.test, q = T.deck[T.idx];
@@ -77,6 +80,8 @@ function show(){
     box.querySelectorAll('[data-goal]').forEach(b => b.addEventListener('click', () => { st.goal = b.dataset.goal; render(); }));
     box.querySelectorAll('[data-level]').forEach(b => b.addEventListener('click', () => { st.level = b.dataset.level; render(); }));
     box.querySelectorAll('[data-min]').forEach(b => b.addEventListener('click', () => { st.minutes = +b.dataset.min; render(); }));
+    box.querySelectorAll('[data-when]').forEach(b => b.addEventListener('click', () => { st.when = st.when === b.dataset.when ? '' : b.dataset.when; render(); }));
+    const ti = box.querySelector('#obTime'); if(ti) ti.addEventListener('change', () => { st.time = ti.value; });
     const ro = box.querySelector('#obRomaji'); if(ro) ro.addEventListener('change', () => { st.romaji = ro.checked; });
     const snd = box.querySelector('#obSound'); if(snd) snd.addEventListener('click', () => speak('こんにちは', 0.85));
     const prev = box.querySelector('#obPrev'); if(prev) prev.addEventListener('click', () => { st.step--; render(); });
@@ -92,7 +97,7 @@ function show(){
       if(st.step < 3){ st.step++; render(); return; }
       if(st.step === 3 && st.level !== 'zero'){ st.test = makeTest(); st.step = 4; render(); return; }
       if(st.step === 4 && st.test.ok) KANA_LESSONS.forEach((_, i) => markKanaLesson(i));
-      meta.onboarded = true; meta.goal = st.goal; meta.minutes = st.minutes; meta.level = st.level;
+      meta.onboarded = true; meta.goal = st.goal; meta.minutes = st.minutes; meta.level = st.level; meta.studyWhen = st.when; meta.studyTime = st.time;
       if(st.level !== 'zero' && st.test && st.test.ok) meta.kanjiPhase = 'kanji';   // test raté : on garde les radicaux d'abord
       meta.romajiPrefs = Object.assign({ pages: {}, sections: {}, words: {} }, meta.romajiPrefs || {}, { global: st.romaji });
       await saveMeta();

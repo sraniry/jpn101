@@ -5,11 +5,12 @@ import { CONVERSATIONS, CORE_SET } from '../../data/phrases.js';
 import { LESSONS, LESSONS_N4 } from '../../data/lessons.js';
 import { showView } from '../nav.js';
 import { escapeHtml } from '../util.js';
+import { predictCardHtml } from '../predict.js';
 import { BLOCKS, blockState, blockPct, daysLeft, fmtDay, img, GOAL_DATE } from '../goal.js';
 
 // ---------- Mon parcours : la carte du chemin, avec « tu es ici » ----------
 // Pas de verrou : on peut toujours passer à la suite. Chaque étape a un critère clair.
-const GOALS = { kyoto: 'Vivre à Kyoto au quotidien', lire: 'Lire kanji et menus', jlpt: 'Préparer le JLPT', tout: 'Un peu de tout' };
+const GOALS = { kyoto: 'Vivre à Kyoto au quotidien', lire: 'Lire kanji et menus', jlpt: 'JLPT N4 fin avril', tout: 'Un peu de tout' };
 
 export function pathSteps(){
   const k = kanaPathState(), kj = kanjiTodayStatus();
@@ -55,7 +56,7 @@ export function renderPath(){
       <div class="rs-txt"><small>${escapeHtml(b.place)} · ${fmtDay(b.from)} → ${fmtDay(b.to)}</small><b>${escapeHtml(b.title)}</b><span>${escapeHtml(b.plan)}</span>
       <div class="hp-bar"><span style="width:${Math.max(st === 'next' ? 0 : 3, p)}%"></span></div></div></div>`;
   });
-  html += `</div><h3 class="route-sub">Les étapes à cocher</h3><div class="path-map">`;
+  html += `</div>${predictCardHtml()}<h3 class="route-sub">Les étapes à cocher</h3><div class="path-map">`;
   steps.forEach((s, i) => {
     const state = s.done >= s.total ? 'done' : (i === cur ? 'now' : (s.done > 0 ? 'part' : 'next'));
     const p = pct(s);

@@ -1,0 +1,20 @@
+/* Score prévisionnel N4, gel de série, séance prévue. */
+.pred-card{ background:#fff; border:2px solid var(--line-soft); border-radius:var(--r-card,20px); padding:16px; margin:0 0 18px; box-shadow:var(--lift,none); }
+.pred-head{ display:flex; justify-content:space-between; align-items:flex-start; gap:10px; margin-bottom:10px; }
+.pred-tag{ display:block; font-size:12px; text-transform:uppercase; letter-spacing:1px; color:#5f564a; }
+.pred-total{ font-family:var(--font-ui,inherit); font-size:34px; font-weight:900; color:var(--indigo-deep,#1c2d4f); } .pred-total small{ font-size:16px; opacity:.7; }
+.pred-verdict{ font-family:var(--font-ui,inherit); font-weight:800; font-size:13px; padding:6px 12px; border-radius:99px; background:#f2dcd6; color:#8f2f15; text-transform:capitalize; }
+.is-ontrack .pred-verdict{ background:var(--coin-soft,#fbf0d2); color:#7a5508; } .is-ready .pred-verdict{ background:var(--ok-soft,#e4f0e3); color:#2f5a38; }
+.pred-row{ display:grid; grid-template-columns:120px 1fr 64px; gap:10px; align-items:center; margin:8px 0; font-size:13.5px; font-weight:600; }
+.pred-bar{ position:relative; height:12px; background:#eadfcf; border-radius:99px; }
+.pred-bar > span{ display:block; height:100%; border-radius:99px; background:linear-gradient(90deg,var(--ok,#4f8a5b),#79b585); }
+.pred-listen .pred-bar > span{ background:linear-gradient(90deg,var(--kanji,#2c4a7c),#5b7fbe); }
+.pred-bar i{ position:absolute; top:-4px; bottom:-4px; width:3px; background:var(--brand,#c8452a); border-radius:2px; }
+.pred-row em{ font-style:normal; text-align:right; font-variant-numeric:tabular-nums; }
+.pred-note{ margin:8px 0 0; font-size:13px; color:#4f4a40; line-height:1.45; }
+.pred-empty b{ display:block; font-size:18px; margin:4px 0; } .pred-empty p{ margin:0; font-size:14px; line-height:1.5; }
+@media (max-width:420px){ .pred-row{ grid-template-columns:88px 1fr 56px; font-size:12.5px; } }
+.hero-meta{ display:flex; flex-wrap:wrap; gap:8px; margin:0 0 12px; }
+.hero-meta span{ background:#fff; border:1px solid var(--line-soft); border-radius:99px; padding:4px 10px; font-size:12.5px; font-weight:700; color:var(--indigo-deep,#1c2d4f); }
+.stat-streak small{ font-size:12px; font-weight:600; color:#4f4a40; }
+.ob-when{ margin-top:6px; } .ob-time{ margin:0 0 10px; font-size:14px; }

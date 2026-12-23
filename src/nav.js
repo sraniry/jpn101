@@ -12,6 +12,7 @@ export const TITLES = {
   conversation: 'Dialogues', menus: 'Menus & Kyoto', listening: 'Écoute',
   review: 'Réviser mes phrases', add: 'Mes cartes & sauvegarde', skills: 'Mes situations', progress: 'Mes progrès', mistakes: 'Mes erreurs', tips: 'Astuces & leçons de prof', help: 'Comment utiliser l\'appli',
 };
+const SECTION_IMG = { kana: 'kanabook', kanji: 'brush', lessons: 'books', grammar: 'books', reading: 'station', texts: 'cafe', jlpt: 'kiyomizu', conversation: 'cafe', menus: 'ramen', listening: 'gion', review: 'cafe', add: 'sakura2', skills: 'konbini', progress: 'autumn', mistakes: 'lanterns', tips: 'sakura', help: 'bamboo' };
 const TOP_TITLES = { today: 'Aujourd\'hui', path: 'Mon parcours', learn: 'Apprendre', speak: 'Parler et comprendre', me: 'Moi' };
 const renderers = {};
 export function registerView(name, fn){ renderers[name] = fn; }
@@ -35,6 +36,7 @@ export function showView(view, opts = {}){
   if(PARENT[view]){
     if(!bar){ bar = document.createElement('div'); bar.className = 'subbar'; sec.insertBefore(bar, sec.firstChild); }
     const par = PARENT[view];
+    bar.style.setProperty('--ph', `url(img/${SECTION_IMG[view] || 'torii'}.jpg)`);
     bar.innerHTML = `<button type="button" class="subbar-back" aria-label="Retour">← ${({ learn: 'Apprendre', speak: 'Parler', me: 'Moi' })[par]}</button><span class="subbar-title">${TITLES[view] || ''}</span>`;
     bar.querySelector('button').addEventListener('click', () => showView(par));
   } else if(bar){ bar.remove(); }
