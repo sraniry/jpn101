@@ -2,6 +2,10 @@
 // XP attribué à chaque action significative. Pas de barre de niveau visible
 // (trop de pression) : juste un décompte de session affiché en fin de programme du jour.
 import { meta, saveMeta, todayStr } from './storage.js';
+import { fx, petals, xpPop } from './feedback.js';
+import { celebrate } from './encouragement.js';
+
+export const levelOf = xp => 1 + Math.floor(Math.sqrt(xp / 40));
 
 const XP_TABLE = {
   kana_quiz_ok:    5,
@@ -26,8 +30,12 @@ export function addXp(action, n = 1){
   const log = todayLog();
   const pts = (XP_TABLE[action] || 0) * n;
   if(!pts) return;
+  const before = levelOf(Math.max(meta.xpTotal || 0, totalXp()));
   log.xp = (log.xp || 0) + pts;
   meta.xpTotal = (meta.xpTotal || 0) + pts;
+  xpPop(pts);
+  const after = levelOf(Math.max(meta.xpTotal || 0, totalXp()));
+  if(after > before){ setTimeout(() => { fx('level'); petals(); celebrate('levelUp', { emoji: '⭐', title: 'Niveau ' + after, params: { n: after } }); }, 500); }
   log.details[action] = (log.details[action] || 0) + n;
   // Nettoyage : on garde seulement les 90 derniers jours pour éviter de gonfler meta.
   const keys = Object.keys(meta.xpLog).sort();

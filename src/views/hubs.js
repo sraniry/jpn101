@@ -5,6 +5,7 @@ import { CONVERSATIONS } from '../../data/phrases.js';
 import { LESSONS } from '../../data/lessons.js';
 import { showView } from '../nav.js';
 import { escapeHtml } from '../util.js';
+import { fxEnabled, setFx, fx } from '../feedback.js';
 
 // ---------- Hubs : trois grandes entrées qui regroupent les écrans ----------
 // Une carte = un écran. Chaque carte dit en une ligne à quoi ça sert et où tu en es.
@@ -71,4 +72,6 @@ export function renderMeHub(){
   <p class="hub-foot">Ta progression est enregistrée sur cet appareil. Pense à la sauvegarder : <button type="button" class="kj-link" data-go-link="add">Mes cartes & sauvegarde</button>.</p>`;
   wire(area);
   area.querySelector('[data-go-link]').addEventListener('click', () => showView('add'));
+  area.insertAdjacentHTML('beforeend', `<label class="fx-toggle"><input type="checkbox" id="fxOn" ${fxEnabled() ? 'checked' : ''}> <span>Sons, vibrations et pétales de sakura</span></label>`);
+  area.querySelector('#fxOn').addEventListener('change', e => { setFx(e.target.checked); if(e.target.checked) fx('ok'); });
 }

@@ -132,3 +132,16 @@ nav.tabs button.active{ background:var(--indigo-deep); border-color:var(--indigo
 .rs-now .rs-n{ background:var(--coin); }
 .rs-txt{ display:flex; flex-direction:column; gap:3px; min-width:0; flex:1; } .rs-txt small{ font-size:12px; opacity:.9; } .rs-txt b{ font-family:var(--font-ui); font-size:16px; font-weight:900; } .rs-txt span{ font-size:13px; opacity:.95; }
 .route-sub{ font-family:var(--font-ui); color:var(--indigo-deep); margin:6px 0 10px; }
+
+/* ===== Étape 3 : retour sensoriel ===== */
+.xp-pop{ position:fixed; top:72px; left:50%; transform:translateX(-50%); z-index:310; background:var(--coin); color:#3a2a05; font-family:var(--font-ui); font-weight:900; font-size:18px; padding:8px 18px; border-radius:99px; box-shadow:0 6px 18px rgba(154,107,12,.4); animation:xpup 1.1s ease-out forwards; pointer-events:none; }
+@keyframes xpup{ 0%{ opacity:0; transform:translate(-50%,10px) scale(.8); } 15%{ opacity:1; transform:translate(-50%,0) scale(1.08); } 100%{ opacity:0; transform:translate(-50%,-34px) scale(1); } }
+.kj-choice, .kqc-btn, .conv-choice-btn, .mn-choice, .qz-opt{ box-shadow:0 3px 0 var(--line); transition:transform .08s, box-shadow .08s, background .15s; border-width:2px; border-radius:14px; }
+.kj-choice:active:not(:disabled), .kqc-btn:active:not(:disabled), .conv-choice-btn:active:not(:disabled), .mn-choice:active:not(:disabled), .qz-opt:active:not(:disabled){ transform:translateY(3px); box-shadow:0 0 0 var(--line); }
+.kj-choice.ok, .kqc-btn.ok, .conv-choice-btn.ok, .mn-choice.ok, .qz-opt.ok, .kj-choice.correct, .kqc-btn.correct{ animation:pop .38s cubic-bezier(.3,1.6,.5,1); border-color:var(--ok)!important; box-shadow:0 3px 0 var(--ok-deep)!important; }
+.kj-choice.ko, .kqc-btn.ko, .conv-choice-btn.ko, .mn-choice.ko, .qz-opt.ko, .kj-choice.wrong, .kqc-btn.wrong{ animation:shake .4s; border-color:#d9534f!important; box-shadow:0 3px 0 #a93a37!important; }
+@keyframes pop{ 0%{ transform:scale(1); } 45%{ transform:scale(1.07); } 100%{ transform:scale(1); } }
+@keyframes shake{ 0%,100%{ transform:translateX(0); } 20%{ transform:translateX(-7px); } 40%{ transform:translateX(6px); } 60%{ transform:translateX(-4px); } 80%{ transform:translateX(3px); } }
+.kj-fb.ok, .kj-fb.ko{ animation:pop .35s ease; font-family:var(--font-ui); font-weight:800; }
+.fx-toggle{ display:flex; align-items:center; gap:10px; margin-top:14px; padding:12px 14px; background:var(--coin-soft); border-radius:14px; font-weight:700; }
+@media (prefers-reduced-motion: reduce){ .kj-choice.ok,.kj-choice.ko,.kqc-btn.ok,.kqc-btn.ko,.mn-choice.ok,.mn-choice.ko{ animation:none; } }

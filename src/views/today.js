@@ -1,5 +1,6 @@
 import { phrases, meta, saveMeta, todayStr, planToday, getConvDone, openMistakes, getQuizStats } from '../storage.js';
-import { sessionBilanHtml, totalXp } from '../xp.js';
+import { sessionBilanHtml, totalXp, levelOf } from '../xp.js';
+import { fx, petals } from '../feedback.js';
 import { kitsune } from '../mascot.js';
 import { daysLeft, currentBlock, blockPct, img, fmtDay, GOAL_DATE } from '../goal.js';
 import { LESSONS } from '../../data/lessons.js';
@@ -115,6 +116,7 @@ export function renderToday(){
   if(doneCount === total && meta.dailyProgramCelebrated !== todayStr()){
     meta.dailyProgramCelebrated = todayStr(); saveMeta();
     celebrate('dailyProgram', { emoji:'🎉', title: 'Programme du jour terminé' });
+    fx('done'); petals(60);
   }
 
   const kanaLabel = kana.done >= kana.total
@@ -127,7 +129,7 @@ export function renderToday(){
   const kanaP = Math.round((kana.done / Math.max(kana.total, 1)) * 100);
   const kanjiP = Math.round((kj.learnedTotal / 2136) * 100);
   const xp = Math.max(meta.xpTotal || 0, totalXp());
-  const level = 1 + Math.floor(Math.sqrt(xp / 40)), lvFrom = 40 * (level - 1) ** 2, lvTo = 40 * level ** 2;
+  const level = levelOf(xp), lvFrom = 40 * (level - 1) ** 2, lvTo = 40 * level ** 2;
   const lvP = Math.round(((xp - lvFrom) / (lvTo - lvFrom)) * 100);
   const streak = meta.streak || 0;
   const ring = 2 * Math.PI * 26, ringOff = ring * (1 - doneCount / total);

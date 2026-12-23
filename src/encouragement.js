@@ -22,6 +22,12 @@ const POOLS = {
     "Chaque jour compte plus que tu ne le penses — le cerveau adore la répétition espacée.",
   ],
 
+  levelUp: [
+    "Nouveau niveau : {n}. Chaque point vient d'un vrai travail de mémoire.",
+    "Niveau {n} atteint. Ton renard est fier de toi.",
+    "Tu passes au niveau {n}. Continue à ce rythme, le N4 se rapproche.",
+  ],
+
   // ---------- 1. Session de révision SRS ----------
   // Choisi selon les vraies stats de la séance (voir review.js) : particules ratées,
   // notes majoritairement bonnes, ou simple décompte réel.

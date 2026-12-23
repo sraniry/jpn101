@@ -1,4 +1,5 @@
 import { celebrate } from './encouragement.js';
+import { fx } from './feedback.js';
 
 const STORAGE_KEY = 'phrases-v2';
 const META_KEY = 'meta-v2';
@@ -120,6 +121,7 @@ function bumpStudyLog(){
 // Chaque mauvaise réponse est gardée avec sa question complète : on peut la rejouer à l'identique.
 // Les réponses de quiz arrivent en rafale : on regroupe les écritures de meta (~300 ms) au lieu de tout réécrire à chaque clic.
 export function recordAnswer(src, key, ok, q){
+  fx(ok ? 'ok' : 'ko');
   const m = meta.mistakes = meta.mistakes || {};
   const id = src + '|' + key;
   if(ok){
