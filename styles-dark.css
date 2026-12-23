@@ -610,3 +610,23 @@ html[data-theme='dark'] nav.tabs{background:rgba(56,49,32,0.96)!important}
 }
 
 /* ---- retouches manuelles ---- */
+
+/* Palette vive en sombre : teintes « deep » éclaircies, fonds « soft » assombris */
+html[data-theme='dark']{
+  --c-kana-deep:#8FDDAE; --c-kana-soft:#1c2e23;
+  --c-kanji-deep:#9DB8F2; --c-kanji-soft:#1f2a3e;
+  --c-gram-deep:#C9AEF2; --c-gram-soft:#2b2240;
+  --c-listen-deep:#7FDDDD; --c-listen-soft:#173434;
+  --c-dialog-deep:#FFA9BD; --c-dialog-soft:#3a2229;
+  --c-exam-deep:#FF9C86; --c-exam-soft:#3a211c;
+  --c-streak-soft:#3a2716; --coin-deep:#FFD36B;
+  --ok-deep:#8FDDAE; --brand-deep:#FF9C86; --indigo-deep:#B9C9F2;
+  --skill-soft:var(--kanji-soft);
+}
+html[data-theme='dark'] .continue-btn, html[data-theme='dark'] .btn-primary{ --brand-deep:#A92B14; }
+html[data-theme='dark'] .stat-streak b, html[data-theme='dark'] .stat-streak span{ color:#FFB37A; }
+html[data-theme='dark'] .stat-xp span{ color:#FFD36B; }
+html[data-theme='dark'] .today-step .ts-go, html[data-theme='dark'] .rate-row button{ color:#fff; }
+html[data-theme='dark'] .today-step .ts-go{ background:rgba(0,0,0,.55); }
+html[data-theme='dark'] .conv-done{ background:radial-gradient(circle at 50% 0%,#3a2a1a 0%,#25211B 62%); border-color:#5a4520; }
+html[data-theme='dark'] .flashcard{ background:linear-gradient(160deg,#2b251d 0%,#33281c 100%); border-color:rgba(242,235,221,.14); }
