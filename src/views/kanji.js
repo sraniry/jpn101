@@ -10,7 +10,7 @@ import { wireStrokeButtons } from '../strokes.js';
 // revient au moment où tu allais l'oublier. Les cartes sont stockées dans meta.kanjiSrs.
 
 const TOTAL = 2136;
-let DECK = null, RADS = null, BY_K = null, BY_R = null, RAD_USE = null, WORDS = null;
+let DECK = null, RADS = null, BY_K = null, BY_R = null, RAD_USE = null, WORDS = null, FREQ = null;
 let sub = 'home';            // home | lesson | review | browse | radicals
 let ui = {};                 // état d'écran en cours
 
@@ -21,6 +21,7 @@ async function loadData(){
   BY_K = new Map(DECK.map(d => [d.k, d]));
   BY_R = new Map(RADS.map(r => [r.r, r]));
   try{ WORDS = (await import('../../data/kanji-words.js')).KANJI_WORDS; }catch(e){ WORDS = []; }
+  try{ FREQ = (await import('../../data/kanji-freq.js')).KANJI_FREQ; }catch(e){ FREQ = {}; }
   RAD_USE = new Map();
   DECK.forEach(d => (d.c || []).forEach(c => { const a = RAD_USE.get(c) || []; if(a.length < 4) a.push(d.k); RAD_USE.set(c, a); }));
 }
@@ -125,18 +126,40 @@ function wireChips(root){
     if(box && r) box.innerHTML = `<b>${escapeHtml(r.r)} — ${escapeHtml(r.name)}</b>${r.jp ? ` (se dit <b>${escapeHtml(r.jp)}</b> ${rj(r.jp)})` : ''} : ${escapeHtml(r.story)}${r.meaning ? `<br><span class="kj-meaning">Apporte l'idée de : ${escapeHtml(r.meaning)}</span>` : ''}`;
   }));
 }
-function rdChip(shown, kana){
-  const k = kana.replace(/[()]/g, '');
-  return `<span class="kj-rd">${escapeHtml(shown)}<small>${rj(k)}</small><button type="button" class="kj-audio kj-rd-a" data-say="${escapeHtml(k)}" title="Écouter">🔊</button></span>`;
+function rdChip(shown, kana, opt){
+  const k = kana.replace(/[()]/g, ''), o = opt || {};
+  return `<span class="kj-rd${o.top ? ' is-top' : ''}">${o.top ? '<span class="kj-star" title="La plus courante">★</span>' : ''}${escapeHtml(shown)}<small>${rj(k)}</small><button type="button" class="kj-audio kj-rd-a" data-say="${escapeHtml(k)}" title="Écouter">🔊</button>${o.n ? `<em class="kj-n">${o.n} mot${o.n > 1 ? 's' : ''}</em>` : ''}</span>`;
+}
+// Classe les lectures d'un type (on / kun) de la plus courante à la plus rare, d'après les mots de l'appli.
+function rankReadings(list, t, fr){
+  const seen = new Map();
+  list.forEach((src, i) => { const r = src.replace(/\([^)]*\)/g, ''); if(r && !seen.has(r)) seen.set(r, { src, r, n: 0, i }); });
+  fr.forEach(([ft, r, n]) => { if(ft === t && seen.has(r)) seen.get(r).n = n; });
+  return [...seen.values()].sort((a, b) => b.n - a.n || a.i - b.i);
 }
 function readingsHtml(d){
-  const on = d.on || [], kun = d.kun || [];
-  const main = [on[0] && rdChip(hira2kata(on[0]), on[0]), kun[0] && rdChip(kun[0], kun[0])].filter(Boolean);
-  const others = [...on.slice(1).map(x => rdChip(hira2kata(x), x)), ...kun.slice(1).map(x => rdChip(x, x))];
+  const fr = (FREQ && FREQ[d.k]) || [];
+  const on = rankReadings(d.on || [], 'on', fr), kun = rankReadings(d.kun || [], 'kun', fr);
+  const onN = on.reduce((a, x) => a + x.n, 0), kunN = kun.reduce((a, x) => a + x.n, 0), tot = onN + kunN;
+  const top = tot >= 3 ? ((on[0] && on[0].n) >= ((kun[0] && kun[0].n) || 0) ? on[0] : kun[0]) : null;
+  // Lectures visibles d'emblée : la plus courante de chaque type + celles qui comptent vraiment (≥ 2 mots et ≥ 20 % du type).
+  const shown = (list, typeN) => list.filter((x, i) => i === 0 || (x.n >= 2 && x.n >= 0.2 * typeN)).slice(0, 3);
+  const onShow = shown(on, onN), kunShow = shown(kun, kunN);
+  const onChip = x => rdChip(hira2kata(x.r), x.r, { top: x === top, n: x === top ? 0 : x.n });
+  const kunChip = x => rdChip(x.src, x.src, { top: x === top, n: x === top ? 0 : x.n });
+  const others = [...on.filter(x => !onShow.includes(x)).map(x => rdChip(hira2kata(x.r), x.r, { n: x.n })), ...kun.filter(x => !kunShow.includes(x)).map(x => rdChip(x.src, x.src, { n: x.n }))];
+  const pct = n => Math.round(100 * n / tot);
+  const freq = top ? `<div class="kj-freq">
+      <div class="kj-freq-top">⭐ La plus courante : <b>${escapeHtml(top === on[0] ? hira2kata(top.r) : top.src)}</b> <small>(${top === on[0] ? 'on' : 'kun'}, ${top.n} mots sur ${tot})</small></div>
+      <div class="kj-bar" role="img" aria-label="On ${pct(onN)} %, kun ${pct(kunN)} %">${onN ? `<i class="on" style="flex:${onN}"></i>` : ''}${kunN ? `<i class="kun" style="flex:${kunN}"></i>` : ''}</div>
+      <div class="kj-freq-leg"><span class="on">On : ${pct(onN)} %</span><span class="kun">Kun : ${pct(kunN)} %</span></div>
+      <small class="kj-freq-src">Compté dans les mots courants de l'appli.</small>
+    </div>` : '';
   return `<div class="kj-readings"><span class="kj-slabel">🗣️ Comment ça se prononce</span>
-    <div>${on[0] ? `<span class="kj-rlabel">On = lecture « chinoise » <small>(dans les mots à plusieurs kanji, ex. 日本 ni-hon)</small></span>${rdChip(hira2kata(on[0]), on[0])}` : ''}</div>
-    <div>${kun[0] ? `<span class="kj-rlabel">Kun = lecture « japonaise » <small>(le kanji seul ou suivi de kana, ex. 食べる ta-beru)</small></span>${rdChip(kun[0], kun[0])}` : ''}</div>
-    ${others.length ? `<details class="kj-more"><summary>Autres lectures (plus rares)</summary>${others.join('')}</details>` : ''}
+    <div>${on[0] ? `<span class="kj-rlabel">On = lecture « chinoise » <small>(dans les mots à plusieurs kanji, ex. 日本 ni-hon)</small></span>${onShow.map(onChip).join('')}` : ''}</div>
+    <div>${kun[0] ? `<span class="kj-rlabel">Kun = lecture « japonaise » <small>(le kanji seul ou suivi de kana, ex. 食べる ta-beru)</small></span>${kunShow.map(kunChip).join('')}` : ''}</div>
+    ${freq}
+    ${others.length ? `<details class="kj-more"><summary>Autres lectures (rares)</summary>${others.join('')}</details>` : ''}
   </div>`;
 }
 // Prononciation d'un radical : son nom japonais (ex. さんずい) et/ou les lectures du kanji s'il en est un.

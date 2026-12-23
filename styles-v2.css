@@ -461,3 +461,20 @@ nav.tabs button.active{ background:var(--indigo-deep); border-color:var(--indigo
 .kj-choice.ko, .kqc-btn.wrong, .mn-choice.ko, .qz-opt.ko{ background:#FFE0DA; color:#8F2A1A; }
 .kj-fb.ok{ color:var(--ok-deep); } .kj-fb.ko{ color:#A92B14; }
 .xp-pop{ background:var(--coin); color:#3A2600; }
+
+/* ===== Lectures : la plus courante en étoile + répartition on / kun ===== */
+.kj-rd.is-top{ background:var(--coin-soft,#FFF1C2); border-radius:999px; padding:2px 8px 2px 6px; box-shadow:0 0 0 2px var(--coin,#FFB400) inset; }
+.kj-star{ color:#B07A00; margin-right:3px; font-size:.9em; }
+.kj-n{ font-style:normal; font-size:11px; color:var(--muted,#6b6257); margin-left:6px; }
+.kj-freq{ margin:10px 0 4px; padding:10px 12px; border-radius:var(--r-md,12px); background:var(--surface,#fff); border:1px solid var(--line,rgba(0,0,0,.08)); }
+.kj-freq-top{ font-size:14px; }
+.kj-bar{ display:flex; height:10px; margin:8px 0 4px; border-radius:999px; overflow:hidden; background:var(--line,#eee); gap:2px; }
+.kj-bar i{ display:block; min-width:6px; }
+.kj-bar .on{ background:var(--c-kanji,#2E5BBA); }
+.kj-bar .kun{ background:var(--c-streak,#FF7A1A); }
+.kj-freq-leg{ display:flex; gap:12px; font-size:12px; font-weight:600; }
+.kj-freq-leg span{ background:none; display:inline-flex; align-items:center; gap:6px; }
+.kj-freq-leg span::before{ content:''; width:10px; height:10px; border-radius:3px; }
+.kj-freq-leg .on{ color:var(--c-kanji-deep,#14306E); } .kj-freq-leg .kun{ color:#A8480A; }
+.kj-freq-leg .on::before{ background:var(--c-kanji,#2E5BBA); } .kj-freq-leg .kun::before{ background:var(--c-streak,#FF7A1A); }
+.kj-freq-src{ display:block; color:var(--muted,#6b6257); margin-top:2px; }

@@ -1,4 +1,4 @@
-const CACHE = 'nihongo-v73';
+const CACHE = 'nihongo-v74';
 const ASSETS = [
   './',
   './index.html',
@@ -68,6 +68,7 @@ const ASSETS = [
   './data/menus.js',
   './data/kyoto-kit.js',
   './data/kanji-words.js',
+  './data/kanji-freq.js',
   './data/beginner-convs.js',
   './data/grammar.js',
   './data/grammar-drills.js',
