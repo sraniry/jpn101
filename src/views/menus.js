@@ -399,7 +399,7 @@ function renderQuiz(area){
     registerStudyActivity();
     celebrate('reviewCount', { emoji: '🍣', title: ui.challenge ? 'Défi du jour réussi' : 'Quiz terminé', params: { n: z.length } });
     area.innerHTML = `<div class="conv-done">${ui.right / z.length >= 0.6 ? '<div class="stamp" style="margin:0 auto 14px;">合格</div>' : ''}
-      <h3 style="font-family:'Shippori Mincho',serif;color:var(--indigo-deep);">${ui.right} / ${z.length}${perfect ? ' — parfait !' : ''}</h3>
+      <h3 style="font-family:var(--font-ui);color:var(--indigo-deep);">${ui.right} / ${z.length}${perfect ? ' — parfait !' : ''}</h3>
       <p style="color:#5f574d;font-size:13.5px;">${endMsg(ui.right / z.length)}</p><div id="lvEnd"></div>
       <button class="continue-btn" id="mnAgain" style="margin-top:16px;">Recommencer</button> <button class="conv-back" id="mnHome" style="margin-top:16px;">← Menus</button></div>`;
     levelBoxAsync().then(h => { const e = document.getElementById('lvEnd'); if(e) e.innerHTML = h; });
@@ -455,7 +455,7 @@ async function renderGuess(area){
   if(ui.i >= ui.queue.length){
     const sc = ui.score; addQuizStat('menus-guess', sc.ok, ui.queue.length); registerStudyActivity();
     if(ui.challenge) planMark('challenge', 1);
-    area.innerHTML = `<div class="conv-done"><div class="stamp" style="margin:0 auto 14px;">合格</div><h3 style="font-family:'Shippori Mincho',serif;color:var(--indigo-deep);">${sc.ok} trouvés, ${sc.near} presque, ${sc.miss} ratés</h3>
+    area.innerHTML = `<div class="conv-done"><div class="stamp" style="margin:0 auto 14px;">合格</div><h3 style="font-family:var(--font-ui);color:var(--indigo-deep);">${sc.ok} trouvés, ${sc.near} presque, ${sc.miss} ratés</h3>
       <p style="color:#5f574d;font-size:13.5px;">Ce qui compte : repérer les kanji connus. Chaque kanji appris rend la carte plus lisible.</p>
       <button class="continue-btn" id="mnAgain" style="margin-top:16px;">Rejouer</button> <button class="conv-back" id="mnHome" style="margin-top:16px;">← Menus</button></div>`;
     document.getElementById('mnHome').addEventListener('click', () => go('home'));

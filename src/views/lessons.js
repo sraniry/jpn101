@@ -81,7 +81,7 @@ function renderDrill(area, L){
     const ok = st.right >= 5, done = meta.lessonsDone || [];
     if(ok && !done.includes(L.id)){ meta.lessonsDone = [...done, L.id]; planMark('lesson', 1); celebrate('reviewCount', { emoji: '📘', title: 'Leçon validée', params: { n: L.drill.length } }); }
     addQuizStat('lesson-' + L.id, st.right, L.drill.length); registerStudyActivity(); saveMeta();
-    area.innerHTML = `<div class="conv-done"><h3 style="font-family:'Shippori Mincho',serif;color:var(--indigo-deep);">${st.right} / ${L.drill.length}${ok ? ' — leçon validée ✓' : ''}</h3>
+    area.innerHTML = `<div class="conv-done"><h3 style="font-family:var(--font-ui);color:var(--indigo-deep);">${st.right} / ${L.drill.length}${ok ? ' — leçon validée ✓' : ''}</h3>
       <p style="color:#5f574d;font-size:13.5px;">${ok ? 'Bien joué. Tes erreurs éventuelles sont dans « Mes erreurs ».' : 'Presque ! Relis la règle puis refais les questions : il faut 5 bonnes réponses sur 6.'}</p>
       <button type="button" class="continue-btn" id="lsAgain" style="margin-top:16px;">${ok ? 'Revoir la leçon' : 'Relire la règle'}</button> <button type="button" class="conv-back" id="lsAll" style="margin-top:16px;">Toutes les leçons</button></div>`;
     document.getElementById('lsAgain').addEventListener('click', () => { st.quiz = false; renderLessons(); });
@@ -137,7 +137,7 @@ export async function renderTexts(){
   if(tx.q >= t.questions.length){
     if(tx.right >= t.questions.length && !done.includes(t.id)){ meta.textsDone = [...done, t.id]; saveMeta(); }
     registerStudyActivity();
-    area.innerHTML = `<div class="conv-done"><h3 style="font-family:'Shippori Mincho',serif;color:var(--indigo-deep);">${tx.right} / ${t.questions.length}</h3><button type="button" class="continue-btn" id="txAll" style="margin-top:16px;">← Tous les textes</button></div>`;
+    area.innerHTML = `<div class="conv-done"><h3 style="font-family:var(--font-ui);color:var(--indigo-deep);">${tx.right} / ${t.questions.length}</h3><button type="button" class="continue-btn" id="txAll" style="margin-top:16px;">← Tous les textes</button></div>`;
     document.getElementById('txAll').addEventListener('click', () => { tx.id = null; renderTexts(); });
     return;
   }

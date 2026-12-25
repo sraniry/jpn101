@@ -1,0 +1,113 @@
+/* ===== Étape 8 : design resserré =====
+   Palette : 1 primaire (vermillon, l'action), 1 secondaire (indigo, l'apprentissage),
+   1 accent (or, la récompense), neutres chauds, 2 couleurs fonctionnelles (juste / faux).
+   Polices : Zen Maru Gothic (titres, japonais) + Work Sans (texte).
+   Espacements : 4 / 8 / 12 / 16 / 24 / 32 / 48.
+   Ombres très légères, bordures 1 px, rayons 8 (boutons) et 12 (cartes). */
+:root{
+  --bg:#F7F2E8; --paper:#FFFDF9;
+  --line:#E3DCCD; --line-soft:#ECE6D9;
+  --brand:#C8452A; --brand-deep:#A3351D; --vermillion:#C8452A; --vermillion-deep:#A3351D;
+  --indigo:#2C4A7C; --indigo-deep:#1C2D4F;
+  --coin:#E8B13A; --coin-deep:#6B4A00; --coin-soft:#FBF0D2;
+  --ok:#3F7F52; --ok-deep:#2B5A3A; --ok-soft:#E4F0E6;
+  --err:#B03A2E; --err-soft:#FBE6E1;
+  --kanji:#2C4A7C; --kanji-soft:#E6ECF6;
+
+  /* Les compétences partagent la famille indigo ; seuls l'examen et les erreurs passent en vermillon */
+  --c-kana:#2C4A7C;   --c-kana-deep:#1C2D4F;   --c-kana-soft:#E6ECF6;
+  --c-kanji:#2C4A7C;  --c-kanji-deep:#1C2D4F;  --c-kanji-soft:#E6ECF6;
+  --c-gram:#2C4A7C;   --c-gram-deep:#1C2D4F;   --c-gram-soft:#E6ECF6;
+  --c-listen:#2C4A7C; --c-listen-deep:#1C2D4F; --c-listen-soft:#E6ECF6;
+  --c-dialog:#2C4A7C; --c-dialog-deep:#1C2D4F; --c-dialog-soft:#E6ECF6;
+  --c-exam:#C8452A;   --c-exam-deep:#8F2A1A;   --c-exam-soft:#FBE6E1;
+  --c-streak:#E8B13A; --c-streak-soft:#FBF0D2;
+
+  --r-card:12px; --r-btn:8px; --r-md:12px; --r-lg:12px;
+  --lift:0 1px 2px rgba(28,45,79,.06);
+  --font-ui:'Zen Maru Gothic','Work Sans',sans-serif;
+  --font-body:'Work Sans','Zen Maru Gothic',sans-serif;
+}
+
+/* Texte : 16 px, interligne 1.55, paragraphes limités */
+body{ font-family:var(--font-body); font-size:16px; line-height:1.55; }
+.view p, .hub-intro p{ max-width:68ch; }
+
+/* Fond uni, sans taches de couleur */
+.app{ background-image:none; }
+.hero{ background:var(--paper); border:1px solid var(--line); box-shadow:var(--lift); }
+
+/* Plus de reliefs durs : ombre unique, discrète */
+.continue-btn, .btn-primary, .kj-big.primary, .jlpt-level-btn.active,
+.flashcard .listen-btn, .path-here .continue-btn{ box-shadow:none; }
+.continue-btn:hover, .btn-primary:hover{ background:var(--brand-deep); }
+.continue-btn:active, .btn-primary:active{ transform:translateY(1px); }
+.continue-btn:disabled{ box-shadow:none; background:#CFC8BA; color:#fff; }
+nav.tabs button.active{ box-shadow:none; background:var(--indigo-deep); border-color:var(--indigo-deep); }
+.kana-tab.active, .tag-chip.active, .mode-chip.active, .jlpt-tab.active{ box-shadow:none; background:var(--indigo-deep); border-color:var(--indigo-deep); }
+.kj-choice, .kqc-btn, .conv-choice-btn, .mn-choice, .qz-opt, .kj-big, .kj-chip, .kqc-sound-btn{ box-shadow:none; }
+.rate-row button{ box-shadow:none; }
+.today-step, .hub-card, .kj-dash > *, .stat, .kana-path-item, .conv-pick, .path-btn,
+.kana-solo-cell, .kana-compact-cell, .kana-pair-cell{ box-shadow:none; border:1px solid var(--line); }
+.kana-path-item.is-next{ box-shadow:none; border-color:var(--brand); background:var(--paper); }
+
+/* Cartes d'étapes : un liseré fin, pas un bloc coloré */
+.hub-card, .today-step{ border-left:3px solid var(--skill, var(--indigo)); }
+.today-step.is-done{ border-left-color:var(--ok); }
+
+/* Barres : couleurs unies (plus de dégradés) */
+.today-track-fill, .path-bar span, .pm-bar-fill{ background:var(--ok); }
+.tgp-fill, .tgp-fill.tgp-kanji{ background:var(--indigo); }
+.xp-bar{ background:#F1E3B8; } .xp-bar span{ background:var(--coin); }
+.hp-bar span{ background:var(--coin); }
+.route{ background:var(--indigo-deep); }
+.route-days, .xp-pop{ background:var(--coin); color:#3A2600; }
+.goal-ring .gr-fg{ stroke:var(--ok); } .goal-ring span{ color:var(--ok-deep); }
+
+/* Stats d'accueil : neutres, l'or réservé à l'XP */
+.stat-streak, .streak-badge{ background:var(--paper); border-color:var(--line); }
+.stat-streak b, .stat-streak span, .streak-badge{ color:var(--indigo-deep); }
+.stat-xp{ background:var(--coin-soft); border-color:#EBD79A; }
+
+/* Notes de flashcard et retours : deux couleurs fonctionnelles seulement */
+.rate-good, .rate-easy{ background:var(--ok-deep); }
+.rate-hard{ background:#8A6A1E; }
+.rate-again{ background:var(--err); }
+.kj-choice.ok, .kqc-btn.correct, .mn-choice.ok, .qz-opt.ok, .kj-chip.is-known, .conv-pick.is-done{ background:var(--ok-soft); color:var(--ok-deep); border-color:#B6D6BE; }
+.kj-choice.ko, .kqc-btn.wrong, .mn-choice.ko, .qz-opt.ko{ background:var(--err-soft); color:var(--err); border-color:#E7B4AA; }
+.kj-fb.ok{ color:var(--ok-deep); } .kj-fb.ko{ color:var(--err); }
+
+/* Bannières photo : un seul voile indigo, quelle que soit la compétence */
+.subbar{ background:linear-gradient(180deg, rgba(28,45,79,.25) 0%, rgba(28,45,79,.82) 100%), var(--ph) center 45%/cover; }
+
+/* Hiérarchie : titres nets, une seule graisse forte */
+h1,h2,h3{ letter-spacing:-.01em; }
+.hub-intro h2, .view h2{ font-size:24px; line-height:1.25; font-weight:700; }
+.view h3{ font-size:18px; line-height:1.3; font-weight:700; }
+.kj-glyph, .kj-k{ font-weight:500; }
+
+/* Détails d'états : focus, désactivé, survol cohérents */
+:focus-visible{ outline:3px solid color-mix(in srgb,var(--indigo) 45%,transparent); outline-offset:2px; }
+button:disabled, .is-disabled{ opacity:.55; cursor:not-allowed; }
+.today-step:hover, .hub-card:hover, .conv-pick:hover, .kana-path-item:hover{ border-color:var(--indigo); }
+button, .today-step, .hub-card, .conv-pick{ transition:background-color .15s ease, border-color .15s ease, transform .15s ease; }
+
+/* Icônes : une seule teinte (indigo), l'accent seulement sur l'onglet actif */
+nav.tabs button[data-view] .tab-ico .ic{ color:var(--indigo); }
+nav.tabs button.active .tab-ico .ic{ color:#fff; }
+@media (max-width:680px){ nav.tabs button.active .tab-ico .ic{ color:var(--brand-deep); } }
+#learnArea .hub-ico, #speakArea .hub-ico, #meArea .hub-ico{ color:var(--indigo); background:var(--kanji-soft); }
+.stat-streak small .ic{ color:var(--indigo); }
+.pm-circle .ic{ color:var(--indigo); }
+
+/* Tuiles de stats : toutes neutres */
+.kj-stat, .kj-stat:nth-child(4n+2), .kj-stat:nth-child(4n+3), .kj-stat:nth-child(4n+4){ background:var(--paper); border:1px solid var(--line); }
+.mn-ico, .mn-tile:nth-child(3n+2) .mn-ico, .mn-tile:nth-child(3n+3) .mn-ico{ background:var(--kanji-soft); }
+.kqs-row .kqs-btn:first-child, .kqs-row .kqs-btn:last-child{ background:var(--paper); }
+
+/* Mobile : onglet actif en teinte douce, texte vermillon foncé (contraste lisible) */
+@media (max-width:680px){
+  nav.tabs button.active{ background:rgba(200,69,42,.10); border-color:transparent; color:var(--brand-deep); }
+  nav.tabs button.active .tab-ico .ic{ color:var(--brand-deep); }
+  nav.tabs button.active .tab-jp, nav.tabs button.active .tab-jp *{ color:var(--brand-deep); }
+}

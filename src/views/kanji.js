@@ -404,7 +404,7 @@ function renderQuizQ(area){
     registerStudyActivity(); maybeAdvancePhase(); saveMeta();
     const total = ui.items.length, right = ui.right;
     const good = right * 2 >= total;
-    area.innerHTML = `<div class="conv-done">${good ? '<div class="stamp" style="margin:0 auto 14px;">合格</div>' : ''}<h3 style="font-family:'Shippori Mincho',serif;color:var(--indigo-deep);">${good ? `${total} nouveau${total > 1 ? 'x' : ''} vu${total > 1 ? 's' : ''} !` : 'On les revoit bientôt !'}</h3>
+    area.innerHTML = `<div class="conv-done">${good ? '<div class="stamp" style="margin:0 auto 14px;">合格</div>' : ''}<h3 style="font-family:var(--font-ui);color:var(--indigo-deep);">${good ? `${total} nouveau${total > 1 ? 'x' : ''} vu${total > 1 ? 's' : ''} !` : 'On les revoit bientôt !'}</h3>
       <p style="color:#5f564a;font-size:13.5px;">${right} / ${total} du premier coup. ${good ? '' : 'Ce n\'est pas grave : c\'est le premier contact. '}Ceux que tu connais reviennent demain ; ceux qui ont résisté reviennent dans 10 minutes, et se trouvent dans « Mes erreurs ».</p>
       <button class="continue-btn" id="kjDone" style="margin-top:16px;">Terminer</button></div>`;
     if(good) celebrate('reviewCount', { emoji: '🈁', title: 'Nouveaux kanji vus', params: { n: total } });
@@ -458,7 +458,7 @@ function renderReviewStep(area){
   if(!ui.queue){ ui.queue = shuffle(dueKeys()).slice(0, 60); ui.total = ui.queue.length; ui.done = 0; ui.revealed = false; ui.ok = 0; }
   if(!ui.queue.length){
     if(ui.total) { registerStudyActivity(); celebrate('reviewCaughtUp', { emoji: '✅', title: 'Révisions kanji terminées' }); }
-    area.innerHTML = `<div class="conv-done"><div class="stamp" style="margin:0 auto 14px;">合格</div><h3 style="font-family:'Shippori Mincho',serif;color:var(--indigo-deep);">${ui.total ? 'Révisions terminées !' : 'Rien à réviser pour l\'instant'}</h3>
+    area.innerHTML = `<div class="conv-done"><div class="stamp" style="margin:0 auto 14px;">合格</div><h3 style="font-family:var(--font-ui);color:var(--indigo-deep);">${ui.total ? 'Révisions terminées !' : 'Rien à réviser pour l\'instant'}</h3>
       <p style="color:#5f574d;font-size:13.5px;">${ui.total ? `${ui.ok} réussies sur ${ui.done} passages.` : 'Reviens plus tard : chaque carte revient quand elle en a besoin.'}</p>
       <button class="continue-btn" id="kjDone" style="margin-top:16px;">← Kanji</button></div>`;
     document.getElementById('kjDone').addEventListener('click', () => go('home'));
@@ -583,7 +583,7 @@ function renderWords(area){
 function renderWordQuiz(area){
   if(ui.i >= ui.qs.length){
     registerStudyActivity();
-    area.innerHTML = `<div class="conv-done"><div class="stamp" style="margin:0 auto 14px;">合格</div><h3 style="font-family:'Shippori Mincho',serif;color:var(--indigo-deep);">${ui.right} / ${ui.qs.length}</h3>
+    area.innerHTML = `<div class="conv-done"><div class="stamp" style="margin:0 auto 14px;">合格</div><h3 style="font-family:var(--font-ui);color:var(--indigo-deep);">${ui.right} / ${ui.qs.length}</h3>
       <p style="color:#5f574d;font-size:13.5px;">Ces mots, tu les lis avec des kanji que tu as appris toi-même.</p><button class="continue-btn" id="kjDone" style="margin-top:16px;">← Mots</button></div>`;
     document.getElementById('kjDone').addEventListener('click', () => go('words', { list: false }));
     return;

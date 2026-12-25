@@ -116,7 +116,7 @@ export function renderMistakes(opts){
 function renderRework(area){
   if(rq.i >= rq.qs.length){
     const r = rq; rq = null; registerStudyActivity(); planMark('rework', r.qs.length);
-    area.innerHTML = `<div class="conv-done"><h3 style="font-family:'Shippori Mincho',serif;color:var(--indigo-deep);">${r.right} / ${r.qs.length}</h3><p style="color:#5f574d;font-size:13.5px;">${r.right === r.qs.length ? 'Tout juste ! Ces erreurs avancent vers « maîtrisées ».' : 'Chaque réponse juste rapproche une erreur de la sortie de la liste (3 d\'affilée).'}</p><button type="button" class="continue-btn" id="mkBack" style="margin-top:16px;">← Mes erreurs</button></div>`;
+    area.innerHTML = `<div class="conv-done"><h3 style="font-family:var(--font-ui);color:var(--indigo-deep);">${r.right} / ${r.qs.length}</h3><p style="color:#5f574d;font-size:13.5px;">${r.right === r.qs.length ? 'Tout juste ! Ces erreurs avancent vers « maîtrisées ».' : 'Chaque réponse juste rapproche une erreur de la sortie de la liste (3 d\'affilée).'}</p><button type="button" class="continue-btn" id="mkBack" style="margin-top:16px;">← Mes erreurs</button></div>`;
     document.getElementById('mkBack').addEventListener('click', () => renderMistakes());
     return;
   }

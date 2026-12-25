@@ -118,7 +118,7 @@ function renderConversationStage(){
       celebrate(context, { emoji:'💬', title: 'Dialogue terminé' });
     }
     celebrateNewBadges();
-    area.innerHTML = `<div class="conv-done"><div class="stamp" style="margin:0 auto 14px;">合格</div><h3 style="font-family:'Shippori Mincho',serif;color:var(--indigo-deep);">Dialogue terminé !</h3><p style="color:#5f574d;font-size:13.5px;">Rejoue-le pour essayer d'autres réponses, ou choisis un autre dialogue.</p></div>${recapHtml(conv)}<div class="conv-done" style="border:none;box-shadow:none;background:none;padding-top:0"><button class="continue-btn" id="convBackBtn" style="margin-top:16px;">← Tous les dialogues</button></div>`;
+    area.innerHTML = `<div class="conv-done"><div class="stamp" style="margin:0 auto 14px;">合格</div><h3 style="font-family:var(--font-ui);color:var(--indigo-deep);">Dialogue terminé !</h3><p style="color:#5f574d;font-size:13.5px;">Rejoue-le pour essayer d'autres réponses, ou choisis un autre dialogue.</p></div>${recapHtml(conv)}<div class="conv-done" style="border:none;box-shadow:none;background:none;padding-top:0"><button class="continue-btn" id="convBackBtn" style="margin-top:16px;">← Tous les dialogues</button></div>`;
     document.getElementById('convBackBtn').addEventListener('click', renderConversationList);
     return;
   }
