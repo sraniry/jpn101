@@ -92,7 +92,7 @@ export function renderConversationList(){
       if(conv) playFullDialogue(conv);
     }));
   } catch(err) {
-    area.innerHTML = `<div class="skills-intro" style="color:#c0392b;">⚠️ Erreur : ${err.message}. Fais Cmd+Shift+R pour vider le cache.</div>`;
+    area.innerHTML = `<div class="skills-intro" style="color:#c0392b;">⚠️ Erreur : ${escapeHtml(String(err && err.message))}. Fais Cmd+Shift+R pour vider le cache.</div>`;
     console.error('renderConversationList:', err);
   }
 }

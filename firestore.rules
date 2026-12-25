@@ -1,0 +1,33 @@
+// Règles Firestore de jpn101 — à copier dans la console Firebase : Firestore Database → Règles → Publier.
+// (Ce fichier ne s'applique pas tout seul : Firebase ne lit que ce qui est publié dans la console.)
+//
+// Principe : chaque personne ne lit et n'écrit QUE son propre document « progress/g:<son uid Google> ».
+// Pas d'accès anonyme, pas de lecture de la liste, pas de suppression, tout le reste est fermé.
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    match /progress/{key} {
+      function isOwner() {
+        return request.auth != null
+          && request.auth.token.firebase.sign_in_provider == 'google.com'
+          && key == 'g:' + request.auth.uid;
+      }
+      // Champs écrits par src/cloudsync.js : v, state (JSON en texte), lastModified, updatedAt.
+      function validDoc() {
+        let d = request.resource.data;
+        return d.keys().hasOnly(['v', 'state', 'lastModified', 'updatedAt'])
+          && d.state is string && d.state.size() < 900000
+          && d.v is int
+          && (!('lastModified' in d) || d.lastModified is number)
+          && (!('updatedAt' in d) || d.updatedAt is timestamp);
+      }
+      allow get: if isOwner();
+      allow create, update: if isOwner() && validDoc();
+      allow list, delete: if false;
+    }
+
+    // Tout le reste est fermé.
+    match /{document=**} { allow read, write: if false; }
+  }
+}

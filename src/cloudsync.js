@@ -1,7 +1,7 @@
 // ---------- Synchronisation cloud (Firestore) + Google Sign-In ----------
-// Deux modes, par ordre de priorité :
-//   1. Google Sign-In  → clé Firestore = "g:<uid>", session dans IndexedDB (robuste iOS)
-//   2. Code personnel  → clé Firestore = code tapé, stocké en localStorage (rétrocompat)
+// Un seul mode : Google Sign-In → document Firestore "progress/g:<uid>", session dans IndexedDB (robuste iOS).
+// Les règles Firestore (firestore.rules) n'autorisent que le propriétaire connecté avec Google.
+// L'ancien « code personnel » et la connexion anonyme ont été retirés : un code deviné donnait accès aux données.
 // En cas de perte de localStorage (iOS efface le stockage des PWA non ouvertes 7+ jours),
 // le mode Google permet de récupérer les données d'un seul tap.
 
@@ -17,7 +17,7 @@ const firebaseConfig = {
   appId: "1:236647269316:web:baefabac32c88c293eda91"
 };
 
-const SYNC_CODE_KEY = 'syncCode-v1';
+const SYNC_CODE_KEY = 'syncCode-v1';   // ancien système, supprimé au démarrage
 const FIREBASE_APP_SDK = 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
 const FIRESTORE_SDK   = 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 const AUTH_SDK        = 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
@@ -31,18 +31,13 @@ let syncReady   = false;
 let fbLastError = null;
 
 // ---------- clé du document Firestore ----------
-// Google en priorité (uid), sinon code personnel en localStorage.
+// Uniquement le compte Google connecté : jamais de clé choisie par l'utilisatrice.
 function getDocKey(){
-  if(currentUser && !currentUser.isAnonymous) return 'g:' + currentUser.uid;
-  return getSyncCode();
+  return (currentUser && !currentUser.isAnonymous) ? 'g:' + currentUser.uid : '';
 }
-
-export function getSyncCode(){
-  try { return (localStorage.getItem(SYNC_CODE_KEY) || '').trim(); } catch(e){ return ''; }
-}
-export function setSyncCode(code){
-  try { localStorage.setItem(SYNC_CODE_KEY, (code||'').trim()); } catch(e){}
-}
+// Ancien code personnel : on le supprime et on le signale une fois, pour qu'elle se connecte avec Google.
+let legacyCodeFound = false;
+try { legacyCodeFound = !!(localStorage.getItem(SYNC_CODE_KEY) || '').trim(); localStorage.removeItem(SYNC_CODE_KEY); } catch(e){}
 export function isSyncConfigured(){ return !!getDocKey(); }
 export function getCurrentUser(){ return currentUser; }
 export function isGoogleUser(){ return !!(currentUser && !currentUser.isAnonymous); }
@@ -55,7 +50,7 @@ async function ensureFirebase(){
       const [
         { initializeApp },
         { getFirestore, doc, getDoc, setDoc, serverTimestamp, runTransaction },
-        { getAuth, onAuthStateChanged, signInAnonymously, GoogleAuthProvider,
+        { getAuth, onAuthStateChanged, GoogleAuthProvider,
           signInWithPopup, signInWithRedirect, getRedirectResult, signOut }
       ] = await Promise.all([
         import(FIREBASE_APP_SDK),
@@ -84,11 +79,7 @@ async function ensureFirebase(){
         if(rr && rr.user) currentUser = rr.user;
       } catch(e){ /* pas de résultat redirect */ }
 
-      // Si pas d'utilisatrice connue, connexion anonyme (pour les règles Firestore).
-      if(!currentUser) {
-        const cred = await signInAnonymously(auth);
-        currentUser = cred.user;
-      }
+      // Pas de connexion anonyme : sans compte Google, rien n'est envoyé au cloud.
 
       const db = getFirestore(app);
       fb = { doc, getDoc, setDoc, serverTimestamp, runTransaction, db };
@@ -297,39 +288,20 @@ export function initCloudSyncUI(){
     updateSyncIndicator();
   });
 
-  // Code personnel (rétrocompat)
-  const input = document.getElementById('syncCodeInput');
-  const saveBtn = document.getElementById('syncCodeSaveBtn');
-  if(input && saveBtn){
-    input.value = getSyncCode();
-    saveBtn.addEventListener('click', async () => {
-      const code = input.value.trim();
-      if(!code){ if(status) status.textContent = 'Entre un code non vide.'; return; }
-      setSyncCode(code);
-      if(status) status.textContent = 'Code enregistré — synchronisation en cours…';
-      updateSyncIndicator();
-      await pullAndMerge();
-      if(status) status.textContent = 'Prêt. Tes appareils avec ce même code resteront synchronisés.';
-    });
-  }
+  if(legacyCodeFound && status) status.textContent = 'L\'ancien code personnel n\'existe plus (il n\'était pas assez sûr). Connecte-toi avec Google pour retrouver la sauvegarde cloud.';
 }
 
 export async function initCloudSync(){
   updateSyncIndicator();
-  if(!isSyncConfigured()){
-    // Tente quand même de charger Firebase pour détecter une session Google existante.
-    const f = await ensureFirebase();
-    if(f && isGoogleUser()){
-      syncReady = true;
-      const ok = await pullAndMerge();
-      return ok === 'changed';
-    }
-    syncReady = true;
-    return false;
+  // Charge Firebase pour retrouver une session Google existante (IndexedDB).
+  const f = await ensureFirebase();
+  if(f && isGoogleUser()){
+    const ok = await pullAndMerge();
+    syncReady = ok !== false;
+    return ok === 'changed';
   }
-  const ok = await pullAndMerge();
-  syncReady = ok !== false;
-  return ok === 'changed';
+  syncReady = true;
+  return false;
 }
 
 document.addEventListener('visibilitychange', async () => {
