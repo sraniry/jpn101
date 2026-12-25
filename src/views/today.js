@@ -146,17 +146,12 @@ export function renderToday(){
       <div class="hp-place"><small>${escapeHtml(blk.place)}</small><b>${escapeHtml(blk.title)}</b><div class="hp-bar"><span style="width:${Math.max(3, blockPct(blk))}%"></span></div></div></div>
     <div class="hero-top"><div class="hero-mascot">${kitsune(mood, 76)}</div>
       <div><p class="hero-hello">${hello}</p><p class="hero-sub">${sub}</p></div></div>
-    <div class="hero-meta"><span>${escapeHtml(predictChip())}</span>${meta.studyWhen ? `<span>Ta séance : ${escapeHtml(meta.studyWhen.toLowerCase())}${meta.studyTime ? ' · ' + escapeHtml(meta.studyTime) : ''}</span>` : ''}</div>
     <div class="hero-stats">
       <div class="stat-chip stat-streak"><span>${icon('fire')} Série</span><b>${streak} jour${streak > 1 ? 's' : ''}</b><small>${graceAvailable() ? icon('snowflake') + ' Gel dispo' : 'Gel utilisé cette semaine'}</small></div>
       <div class="stat-chip stat-xp"><span>${icon('star')} Niveau ${level}</span><div class="xp-bar" title="${xp} points"><span style="width:${Math.max(4, lvP)}%"></span></div></div>
-      <div class="goal-ring" role="img" aria-label="${doneCount} étapes sur ${total}"><svg width="64" height="64" viewBox="0 0 64 64"><circle class="gr-bg" cx="32" cy="32" r="26" fill="none" stroke-width="8"/><circle class="gr-fg" cx="32" cy="32" r="26" fill="none" stroke-width="8" stroke-linecap="round" stroke-dasharray="${ring.toFixed(1)}" stroke-dashoffset="${ringOff.toFixed(1)}"/></svg><span>${doneCount}/${total}</span></div>
     </div>
     <button type="button" class="btn-primary hero-cta" id="heroGo">${doneCount === total ? 'Prendre le bonus' : (doneCount === 0 ? 'Commencer' : 'Continuer')} →</button>
-    <div class="hero-bars">
-      <div class="tgp-row"><span class="tgp-label">Kana</span><div class="tgp-track"><div class="tgp-fill" style="width:${kanaP}%"></div></div><span class="tgp-val">${kana.done}/${kana.total}</span></div>
-      <div class="tgp-row"><span class="tgp-label">Kanji</span><div class="tgp-track"><div class="tgp-fill tgp-kanji" style="width:${kanjiP}%"></div></div><span class="tgp-val">${kj.learnedTotal}/2136</span></div>
-    </div></section>`;
+    </section>`;
   html += `<div class="today-head"><h3>Programme du jour</h3><div class="today-track"><div class="today-track-fill" style="width:${(doneCount/total)*100}%"></div></div></div><div class="today-steps">`;
 
   const STEP = {};
@@ -206,7 +201,7 @@ export function renderToday(){
       <div class="ts-desc">${st.desc}</div>
       <div class="ts-why">${st.why}</div>
     </div>
-    <span class="ts-go">${st.go} →</span>
+    <span class="ts-go">${st.go} ${title} →</span>
   </div>`;
   });
   html += `</div>`;

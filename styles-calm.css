@@ -111,3 +111,12 @@ nav.tabs button.active .tab-ico .ic{ color:#fff; }
   nav.tabs button.active .tab-ico .ic{ color:var(--brand-deep); }
   nav.tabs button.active .tab-jp, nav.tabs button.active .tab-jp *{ color:var(--brand-deep); }
 }
+
+/* Lisibilité : romaji et libellés japonais 12 px minimum */
+.tab-jp{ font-size:12px; }
+.tab-jp small{ font-size:11px; }
+@media (min-width:681px){ .tab-jp{ font-size:12px; } .tab-jp small{ font-size:10.5px; } }
+.rj-inline, .rj-jp-small, .kj-rom, .kj-sentence-rom, .jg-rom, .kqc-btn-rom, .mn-rom, .drill-romaji, .jq-q-romaji, .pl-romaji, .b-romaji, .bubble .b-romaji{ font-size:max(12px, 1em); }
+
+/* Kanji : une seule action visible, pleine largeur si seule */
+.kj-actions > :only-child{ grid-column:1 / -1; }

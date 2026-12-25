@@ -197,17 +197,7 @@ function buildControls(){
     b.title = 'Masquer / afficher le romaji partout (efface les réglages plus précis)';
     header.appendChild(b);
   }
-  PAGES.forEach(page=>{
-    const panel = document.querySelector(`#view-${page} .panel`);
-    if(!panel || panel.querySelector('.rj-pagebar')) return;
-    const bar = document.createElement('div');
-    bar.className = 'rj-pagebar';
-    const b = document.createElement('button');
-    b.className = 'rj-page-btn'; b.dataset.rjPage = page;
-    b.title = 'Masquer / afficher le romaji de cette page (efface les réglages de ses sections et mots)';
-    bar.appendChild(b);
-    panel.insertBefore(bar, panel.firstChild);
-  });
+  // Barre « romaji de cette page » retirée : un seul contrôle, en haut (le bouton global).
 }
 
 export function initRomajiToggle(){

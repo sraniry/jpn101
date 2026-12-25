@@ -314,7 +314,7 @@ function renderHome(area){
   if(st.paused) html += `<div class="kj-note" role="status">⏸️ <b>Pause des nouveaux kanji</b> : tu as ${st.due} cartes à revoir (plus de ${DUE_PAUSE}). On rattrape d'abord ! Fais tes révisions, et les nouveaux reviendront tout seuls dès que tu auras moins de ${DUE_PAUSE} cartes en attente.</div>`;
 
   html += `<div class="kj-actions">
-    <button class="kj-big ${st.due ? 'primary' : ''}" id="kjReview" ${st.due ? '' : 'disabled'}>🔁 Réviser <b>${st.due}</b> carte${st.due > 1 ? 's' : ''}</button>
+    ${st.due ? `<button class="kj-big primary" id="kjReview">🔁 Réviser <b>${st.due}</b> carte${st.due > 1 ? 's' : ''}</button>` : ''}
     <button class="kj-big ${remainingToday ? 'primary' : ''}" id="kjLesson" ${remainingToday ? '' : 'disabled'}>${st.paused ? '⏸️ Nouveaux kanji en pause' : '✨ Apprendre ' + (remainingToday ? remainingToday + ' ' + newLabel + ' nouveau' + (remainingToday > 1 ? 'x' : '') : '— quota du jour atteint')}</button>
   </div>`;
   if(inRad){
