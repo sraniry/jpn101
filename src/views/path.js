@@ -54,7 +54,7 @@ export function renderPath(){
   BLOCKS.forEach((b, i) => {
     const st = blockState(b), p = st === 'done' ? 100 : (st === 'now' ? blockPct(b) : 0);
     html += `<div class="route-stop rs-${st}" style="--ph:url(${img(b.img)})"><div class="rs-n">${st === 'done' ? '✓' : i + 1}</div>
-      <div class="rs-txt"><small>${escapeHtml(b.place)} · ${fmtDay(b.from)} → ${fmtDay(b.to)}</small><b>${escapeHtml(b.title)}</b><span>${escapeHtml(b.plan)}</span>
+      <div class="rs-txt"><small>${escapeHtml(b.place)} · ${fmtDay(b.from)}&nbsp;→&nbsp;${fmtDay(b.to)}</small><b>${escapeHtml(b.title)}</b><span>${escapeHtml(b.plan)}</span>
       <div class="hp-bar"><span style="width:${Math.max(st === 'next' ? 0 : 3, p)}%"></span></div></div></div>`;
   });
   html += `</div>${predictCardHtml()}<h3 class="route-sub">Les étapes à cocher</h3><div class="path-map">`;

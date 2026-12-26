@@ -1,5 +1,6 @@
 import { celebrate } from './encouragement.js';
 import { fx } from './feedback.js';
+import { nextDueDays, isDue, listenGauge } from './listen-logic.js';
 
 const STORAGE_KEY = 'phrases-v2';
 const META_KEY = 'meta-v2';
@@ -129,16 +130,31 @@ export function recordAnswer(src, key, ok, q){
     const e = m[id]; if(!e) return;
     e.streak = (e.streak || 0) + 1;
     if(e.streak >= 3){ e.mastered = true; e.masteredOn = todayStr(); }
+    else e.due = addDaysStr(todayStr(), nextDueDays(e.streak));
     saveMetaSoon();
     return;
   }
   const e = m[id] || { src, key, n: 0 };
-  Object.assign(e, { q: q.q, ok: q.ok, choices: q.choices, explain: q.explain || '', say: q.say || '', chosen: q.chosen || '', last: todayStr(), streak: 0, mastered: false });
+  Object.assign(e, { q: q.q, ok: q.ok, choices: q.choices, explain: q.explain || '', say: q.say || '', chosen: q.chosen || '', last: todayStr(), streak: 0, mastered: false, due: addDaysStr(todayStr(), nextDueDays(0)) });
   e.n = (e.n || 0) + 1; m[id] = e;
   const ids = Object.keys(m); if(ids.length > 300){ ids.sort((a, b) => (m[a].last || '').localeCompare(m[b].last || '')).slice(0, ids.length - 300).forEach(i => delete m[i]); }
   saveMetaSoon();
 }
 export function openMistakes(){ return Object.values(meta.mistakes || {}).filter(e => !e.mastered); }
+// Erreurs à revoir aujourd'hui (date atteinte ou absente).
+export function dueMistakes(today = todayStr()){ return openMistakes().filter(e => isDue(e, today)); }
+// Ajoute n jours à une date YYYY-MM-DD (calendrier local, sans décalage de fuseau).
+export function addDaysStr(s, n){
+  const [y, m, d] = s.split('-').map(Number), x = new Date(y, m - 1, d + n), p = v => String(v).padStart(2, '0');
+  return `${x.getFullYear()}-${p(x.getMonth() + 1)}-${p(x.getDate())}`;
+}
+// Jauge écoute /60 : 30 dernières réponses d'écoute (true = bonne).
+export function recordListenAnswer(ok){
+  const h = meta.listenHistory = meta.listenHistory || [];
+  h.push(!!ok); if(h.length > 30) h.splice(0, h.length - 30);
+  saveMetaSoon();
+}
+export function getListenGauge(){ return listenGauge(meta.listenHistory || []); }
 export function masteredMistakes(){ return Object.values(meta.mistakes || {}).filter(e => e.mastered); }
 
 export function registerStudyActivity(){
@@ -399,6 +415,7 @@ export function sanitizeState(ph, me){
   // ----- plan du jour
   if('plan' in me){ const p = obj(me.plan); o.plan = Object.assign(obj(deep(p)), { date: date(p.date), kana: !!p.kana, reviews: int(p.reviews), conv: int(p.conv), challenge: int(p.challenge), lesson: int(p.lesson), rework: int(p.rework) }); }
   // ----- journal d'étude, tombstones
+  if('listenHistory' in me){ o.listenHistory = (Array.isArray(me.listenHistory) ? me.listenHistory : []).slice(-30).map(v => !!v); }
   if('studyLog' in me){ o.studyLog = {}; Object.entries(obj(me.studyLog)).slice(-500).forEach(([k, v]) => { if(date(k)) o.studyLog[k] = int(v); }); }
   if('deleted' in me){ o.deleted = {}; Object.entries(obj(me.deleted)).slice(0, 3000).forEach(([k, v]) => { o.deleted[str(k, 300)] = num(v); }); }
   // ----- journal d'erreurs : « src » dans une liste fixe, tout le reste borné
@@ -406,7 +423,7 @@ export function sanitizeState(ph, me){
     const SRC = ['kanji', 'radical', 'menu', 'kit', 'word', 'kana', 'grammar', 'lesson', 'phrase', 'jlpt', 'pitfall', 'text', 'listening', 'dialogue', 'autre'];
     o.mistakes = {};
     Object.entries(obj(me.mistakes)).slice(0, 600).forEach(([k, e]) => { e = obj(e);
-      o.mistakes[str(k, 200)] = { src: SRC.includes(e.src) ? e.src : 'autre', key: str(e.key, 120), n: int(e.n), streak: int(e.streak), mastered: !!e.mastered, masteredOn: date(e.masteredOn),
+      o.mistakes[str(k, 200)] = { src: SRC.includes(e.src) ? e.src : 'autre', key: str(e.key, 120), n: int(e.n), streak: int(e.streak), mastered: !!e.mastered, masteredOn: date(e.masteredOn), due: date(e.due),
         q: str(e.q, 400), ok: str(e.ok, 200), explain: str(e.explain, 600), say: str(e.say, 200), chosen: str(e.chosen, 200), last: date(e.last), choices: strList(e.choices, 6, 200) }; });
   }
   // ----- quiz, examens, kana, rappel, romaji

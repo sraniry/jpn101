@@ -120,3 +120,14 @@ nav.tabs button.active .tab-ico .ic{ color:#fff; }
 
 /* Kanji : une seule action visible, pleine largeur si seule */
 .kj-actions > :only-child{ grid-column:1 / -1; }
+
+/* État vide : marque neutre, pas un tampon de réussite */
+.empty-mark{ width:48px; height:48px; margin:0 auto 16px; border-radius:50%; border:1px solid var(--line); display:grid; place-items:center; color:var(--indigo); font-size:22px; font-family:var(--font-ui); background:var(--paper); }
+
+/* ===== Jauge écoute /60 ===== */
+.listen-gauge{ background:var(--paper, #FFFDF9); border:1px solid var(--line, #E3DCCD); border-radius:var(--r-card, 12px); padding:16px; margin:0 0 16px; }
+.listen-gauge .lg-top{ display:flex; justify-content:space-between; align-items:baseline; gap:8px; flex-wrap:wrap; font-size:15px; }
+.listen-gauge .lg-top span{ font-size:13px; opacity:.8; }
+.listen-gauge .lg-bar{ height:10px; background:var(--line, #E3DCCD); border-radius:999px; overflow:hidden; margin:10px 0 8px; }
+.listen-gauge .lg-bar i{ display:block; height:100%; background:var(--indigo, #2C4A7C); border-radius:999px; transition:width .4s ease; }
+.listen-gauge .lg-note{ font-size:12px; opacity:.75; }

@@ -1,3 +1,4 @@
+import { isDue } from '../listen-logic.js';
 import { phrases, meta, todayStr, getConvDone, getQuizStats, openMistakes, masteredMistakes, recordAnswer, registerStudyActivity, planMark } from '../storage.js';
 import { kanjiTodayStatus } from './kanji.js';
 import { kanaPathState } from './kana.js';
@@ -84,7 +85,10 @@ function shuffle(a){ a = a.slice(); for(let i = a.length - 1; i > 0; i--){ const
 export function renderMistakes(opts){
   const area = document.getElementById('mistakesArea');
   const open = openMistakes().sort((a, b) => (b.n || 0) - (a.n || 0) || (b.last || '').localeCompare(a.last || ''));
-  if(opts && opts.rework && !rq && open.length){ rq = { qs: shuffle(open).slice(0, opts.n || 10), i: 0, right: 0 }; }
+  // Erreurs à revoir aujourd'hui d'abord (1 / 3 / 7 jours), puis les autres.
+  const dueNow = open.filter(e => isDue(e, todayStr()));
+  const pickRework = n => [...shuffle(dueNow), ...shuffle(open.filter(e => !dueNow.includes(e)))].slice(0, n);
+  if(opts && opts.rework && !rq && open.length){ rq = { qs: pickRework(opts.n || 10), i: 0, right: 0 }; }
   if(rq) return renderRework(area);
   const done = masteredMistakes().length;
   const filter = (opts && opts.src) || 'all';
@@ -95,7 +99,7 @@ export function renderMistakes(opts){
     html += `<div class="path-here"><b>${done ? `🎉 ${done} erreur${done > 1 ? 's' : ''} maîtrisée${done > 1 ? 's' : ''} !` : 'Pas encore d\'erreur enregistrée'}</b><span>${done ? 'Plus rien à retravailler pour le moment.' : 'C\'est normal au début. Dès que tu te tromperas dans un quiz, la question arrivera ici avec la bonne réponse et un conseil.'}</span></div>`;
     area.innerHTML = html; return;
   }
-  html += `<div class="kj-actions"><button type="button" class="kj-big primary" id="mkRework">🎯 Retravailler (${Math.min(10, open.length)} questions)</button><button type="button" class="kj-big" id="mkTips">💡 Erreurs classiques des francophones</button></div>
+  html += `<div class="kj-actions"><button type="button" class="kj-big primary" id="mkRework">🎯 Retravailler (${Math.min(10, open.length)} questions${dueNow.length ? ' · ' + dueNow.length + ' à revoir aujourd\'hui' : ''})</button><button type="button" class="kj-big" id="mkTips">💡 Erreurs classiques des francophones</button></div>
     <div class="mn-styles" role="group" aria-label="Filtrer">Filtre : <button type="button" data-f="all" class="${filter === 'all' ? 'on' : ''}">Tout (${open.length})</button>${srcs.map(s => `<button type="button" data-f="${escapeHtml(s)}" class="${filter === s ? 'on' : ''}">${escapeHtml(SRC_LABEL[s] || s)} (${open.filter(e => e.src === s).length})</button>`).join('')}</div>
     <div class="mk-list">`;
   list.slice(0, 40).forEach(e => {
@@ -109,7 +113,7 @@ export function renderMistakes(opts){
   area.innerHTML = html;
   area.querySelectorAll('[data-say]').forEach(b => b.addEventListener('click', () => speak(b.dataset.say, 0.85)));
   area.querySelectorAll('[data-f]').forEach(b => b.addEventListener('click', () => renderMistakes({ src: b.dataset.f })));
-  document.getElementById('mkRework').addEventListener('click', () => { rq = { qs: shuffle(open).slice(0, 10), i: 0, right: 0 }; renderMistakes(); });
+  document.getElementById('mkRework').addEventListener('click', () => { rq = { qs: pickRework(10), i: 0, right: 0 }; renderMistakes(); });
   document.getElementById('mkTips').addEventListener('click', () => showView('tips', { tab: 'erreurs' }));
 }
 

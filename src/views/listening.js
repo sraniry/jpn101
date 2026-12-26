@@ -1,4 +1,5 @@
-import { phrases, registerStudyActivity, addQuizStat, bestQuizScore, recordAnswer } from '../storage.js';
+import { phrases, registerStudyActivity, addQuizStat, bestQuizScore, recordAnswer, recordListenAnswer, getListenGauge } from '../storage.js';
+import { buildChoices } from '../listen-logic.js';
 import { quizLine } from '../encouragement.js';
 import { celebrateNewBadges } from '../badges.js';
 import { SEED_PACK } from '../../data/phrases.js';
@@ -82,10 +83,10 @@ function renderListenQuiz(){
   const jpToSay = isPrix ? card + '円' : card.jp;
   let choices;
   if(isPrix){
-    choices = shuffle([card, ...priceDistractors(card)]).map(v=>({ label: fmtYen(v), ok: v===card }));
+    choices = buildChoices(card, priceDistractors(card), 3).map(c=>({ label: fmtYen(c.label), ok: c.ok }));
   } else {
-    const others = shuffle(phrasePool().filter(p=>p.fr!==card.fr)).slice(0,3);
-    choices = shuffle([card, ...others]).map(p=>({ label: p.fr, ok: p.fr===card.fr }));
+    const others = phrasePool().filter(p=>p.fr!==card.fr).map(p=>p.fr);
+    choices = buildChoices(card.fr, others, 3).map(c=>({ label: c.label, ok: c.ok }));
   }
 
   zone.innerHTML = `<div class="kana-quiz-card">
@@ -107,6 +108,7 @@ function renderListenQuiz(){
       if(q.answered) return;
       q.answered = true;
       const ok = btn.dataset.ok === 'true';
+      recordListenAnswer(ok); refreshListenGauge();
       { const good = choices.find(c => c.ok);
         recordAnswer('listening', isPrix ? 'prix:' + card : 'sens:' + card.jp, ok, { q: isPrix ? `Écoute : combien annonce la caissière ? (${card}円)` : `Écoute : que veut dire « ${card.jp} » ?`, ok: good.label, choices: choices.map(c => c.label), explain: isPrix ? numberHint(card) : (card.romaji || ''), say: jpToSay, chosen: ok ? '' : btn.textContent }); }
       if(ok){ btn.classList.add('correct'); q.correct++; }
@@ -133,11 +135,26 @@ function numberHint(n){
   return parts.join(' + ') + ' en';
 }
 
+// Jauge écoute /60 : 30 dernières réponses. Seuil N4 : source tierce, à confirmer sur jlpt.jp.
+function listenGaugeHTML(){
+  const g = getListenGauge();
+  return `<div class="listen-gauge">
+    <div class="lg-top"><b>Ton écoute : ${g.score}/${g.max}</b><span>seuil ${g.pass} · ${g.passed ? '✅ au-dessus' : 'encore en dessous'}</span></div>
+    <div class="lg-bar" role="meter" aria-valuemin="0" aria-valuemax="${g.max}" aria-valuenow="${g.score}"><i style="width:${Math.round(g.score / g.max * 100)}%"></i></div>
+    <div class="lg-note">Sur tes 30 dernières réponses d'écoute. Seuil selon des sites tiers, à confirmer sur jlpt.jp.</div>
+  </div>`;
+}
+function refreshListenGauge(){
+  const el = document.getElementById('listenGauge');
+  if(el) el.innerHTML = listenGaugeHTML();
+}
+
 export function renderListening(){
   const area = document.getElementById('listeningArea');
   listenQuiz = null;
   area.innerHTML = `
     <div class="skills-intro">Compréhension orale <b>sans texte</b> — comme au JLPT et comme dans la vraie vie. Le texte n'apparaît qu'après ta réponse, pour relier le son à l'écrit.</div>
+    <div id="listenGauge">${listenGaugeHTML()}</div>
     <div class="kqs-row" style="margin-bottom:16px;">
       <button class="kqs-btn" id="startSens">🎧 Phrase → sens (10 questions)</button>
       <button class="kqs-btn" id="startPrix">💴 Prix & nombres (10 questions)</button>

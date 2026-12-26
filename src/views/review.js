@@ -213,7 +213,7 @@ export function renderReview(){
     <button class="mode-chip ${readMode()?'active':''}" id="toggleRead" title="Bascule entre : taper la lecture en romaji / donner le sens en français">${readMode()?'🇯🇵 Je tape le romaji':'🇫🇷 Je donne le sens'}</button>
     <button class="mode-chip ${listenMode?'active':''}" id="toggleListen">🎧 Écoute</button>
     <button class="mode-chip ${dicteMode?'active':''}" id="toggleDicte">✏️ Dictée romaji</button>
-    <button class="mode-chip" id="toggleModeGuide" title="Comment choisir son mode ?">❓</button>
+    <button class="mode-chip" id="toggleModeGuide" title="Comment choisir son mode ?" aria-label="Comment choisir son mode ?">❓ Aide</button>
   </div>
   <div class="mode-guide" id="modeGuide" style="display:none">
     <div class="mode-guide-row"><b>🇫🇷 Je donne le sens</b> — tu vois le japonais, tu donnes la traduction. Mode de départ : 1 semaine.</div>
@@ -232,7 +232,7 @@ export function renderReview(){
     html += `<div class="hint" style="margin-top:14px;">Écoute et tape ce que tu entends en romaji</div>`;
   } else if(listenMode && !revealed){
     html += `<button class="listen-btn" id="listenPlayBtn">▶</button><div class="hint" style="margin-top:14px;">Écoute, devine le sens, puis touche pour révéler</div>`;
-  } else {
+  } else if(!revealed) {
     html += `<div class="jp-text">${colorizeJp(currentReview.jp)}</div>`;
     if(!revealed && hasKanji(currentReview.jp) && !dicteMode && !listenMode && deckReady()) html += `<details class="kanji-aid"><summary>🈶 Aide kanji : sens, lectures, astuces</summary>${kanjiHelpHtml(currentReview.jp)}</details>`;
     // Mode lecture : pas de romaji au recto, sinon on recopierait au lieu de lire
@@ -254,7 +254,7 @@ export function renderReview(){
 
   if(!revealed){
     const placeholder = (dicteMode||reading) ? 'Tape le romaji…' : 'Ça veut dire…';
-    const label = dicteMode ? 'Tape ce que tu entends en romaji (orthographe approximative OK)' : reading ? 'Comment ça se lit ? Tape en romaji (casse, espaces, ou/oo : sans importance)' : 'Ta réponse (effort de rappel, même incertain — la casse n\'a aucune importance)';
+    const label = dicteMode ? 'Tape ce que tu entends en romaji (orthographe approximative OK)' : reading ? 'Comment ça se lit ? Tape en romaji (casse, espaces, ou/oo : sans importance)' : 'Ta réponse (même incertaine, la casse ne compte pas)';
     html += `<div class="recall-input"><label>${label}</label><textarea id="recallBox" rows="1" placeholder="${placeholder}" autocapitalize="off" autocorrect="off" spellcheck="false">${escapeHtml(lastTyped)}</textarea></div>`;
     html += `<button class="reveal-btn" id="revealBtn">Vérifier / Révéler</button>`;
   } else {

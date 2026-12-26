@@ -153,4 +153,31 @@ const mg = await imp('src/merge.js');
   ok(JSON.stringify(a) === JSON.stringify(b), 'sanitizeState idempotent');
   ok(a.plan.kanjiOk === true && a.plan.errOk === true && a.kanjiDaily.dueStart === 12 && a.examHistory[0].scores.vocab === 30 && a.examHistory[0].failedSections[0] === 'listening', 'sanitizeState conserve plan.kanjiOk/errOk, dueStart, examHistory.scores');
 }
+// État vide : pas de tampon de réussite
+{
+  const { emptyState } = await imp('src/util.js');
+  ok(!emptyState('Titre', 'Texte').includes('合格'), 'état vide : pas de tampon de réussite');
+}
+// Apprentissage : logique pure (écoute, erreurs espacées)
+{
+  const L = await imp('src/listen-logic.js');
+  const ch = L.buildChoices('bonjour', ['merci', 'au revoir', 'pardon', 'oui'], 3, () => 0.3);
+  ok(ch.length === 3, 'écoute : 3 choix exactement');
+  ok(ch.filter(c => c.ok).length === 1 && ch.find(c => c.ok).label === 'bonjour', 'écoute : une seule bonne réponse');
+  ok(new Set(ch.map(c => c.label)).size === 3, 'écoute : pas de doublon');
+  ok(L.nextDueDays(0) === 1 && L.nextDueDays(1) === 3 && L.nextDueDays(2) === 7 && L.nextDueDays(5) === 7, 'erreurs : intervalles 1 / 3 / 7 jours');
+  ok(L.isDue({}, '2026-12-26') === true, 'erreurs : sans date = à revoir');
+  ok(L.isDue({ due: '2026-12-27' }, '2026-12-26') === false && L.isDue({ due: '2026-12-26' }, '2026-12-26') === true, 'erreurs : due le jour J, pas avant');
+  const g = L.listenGauge([true, true, false, true]);
+  ok(g.score === 6 && g.max === 60 && g.pass === 19 && g.passed === false, 'jauge écoute : 3 bonnes sur 4 = 6/60, seuil 19');
+  ok(L.listenGauge(Array(30).fill(true)).score === 60 && L.listenGauge(Array(30).fill(true)).passed === true, 'jauge écoute : 30/30 = 60/60 réussi');
+}
+// Erreurs : la date de revoir et l'historique d'écoute survivent à la sauvegarde
+{
+  const st = await imp('src/storage.js');
+  const out = st.sanitizeState([], { mistakes: { 'x|1': { src: 'kana', key: '1', n: 1, due: '2026-12-27', q: 'q', ok: 'a' } }, listenHistory: [true, false, true] }).meta;
+  ok(out.mistakes['x|1'].due === '2026-12-27', 'sauvegarde : date de revoir conservée');
+  ok(JSON.stringify(out.listenHistory) === '[true,false,true]', 'sauvegarde : historique écoute conservé');
+  ok(st.addDaysStr('2026-12-30', 3) === '2027-01-02', 'addDaysStr : passe le changement d\'année');
+}
 process.exit(fails ? 1 : 0);

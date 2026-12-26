@@ -1,4 +1,4 @@
-const CACHE = 'nihongo-v84';
+const CACHE = 'nihongo-v89';
 const ASSETS = [
   './',
   './index.html',
@@ -39,6 +39,7 @@ const ASSETS = [
   './src/cloudsync.js',
   './src/merge.js',
   './src/tts.js',
+  './src/listen-logic.js',
   './src/strokes.js',
   './src/reminder.js',
   './src/util.js',

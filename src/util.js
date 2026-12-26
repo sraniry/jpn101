@@ -64,7 +64,7 @@ export function escapeRj(s){
   return escapeHtml(s).replace(/⟦([^⟧]*)⟧/g, '<span class="rj-inline">$1</span>');
 }
 
-export function emptyState(title, body){ return `<div class="empty"><div class="stamp">合格</div><h3>${title}</h3><p>${body}</p></div>`; }
+export function emptyState(title, body){ return `<div class="empty"><div class="empty-mark" aria-hidden="true">＋</div><h3>${title}</h3><p>${body}</p></div>`; }
 
 // ---------- Particules en couleur ----------
 const PARTICLE_MAP = {
